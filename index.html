@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="三重県の介護施設・高齢者向け住宅977件から、地域・費用・介護度・医療・介護の質の5つで、入れる施設を点数順に並べます。">
+<title>三重の介護施設さがし</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm and trustworthy for families, care managers and older people
+   IDEA a printed survey map of Mie with a legend panel: where you live, how far you will go, which homes fit
+   PICTURE the map of all 977 homes, the chosen point and radius, the top 10 numbered
+   COLOUR land #fbfbf2 ground, sea #bfe3ee, ink #13242e, contour brown for candidates, magenta for the top 10
+   TYPE BIZ UDPGothic (a universal-design Japanese face) 700 + 400
+   LAYOUT laptop: conditions panel left (sticky), map then ranked list right; phone: title, map, conditions, list */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--panel:light-dark(#ffffff,#13262f);--sea:light-dark(#bfe3ee,#123845);--ink:light-dark(#13242e,#e8f0f2);--mute:light-dark(#4d5f68,#a9bcc3);--line:light-dark(#d9dccd,#2a4350);--brown:light-dark(#a8551b,#e39a5f);--mag:light-dark(#c2106f,#ff5fae);--dot:light-dark(#b9b9a8,#3d5560);--na:light-dark(#e6e3d6,#26404b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;margin:0}
+a{color:var(--mag)}
+.top{padding:22px max(4vw,16px,env(safe-area-inset-right,0px)) 14px max(4vw,16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:-.01em;margin:0}
+.top p{margin:0;color:var(--mute);font-size:14px}
+.badge{font-size:13px;border:1px solid var(--brown);color:var(--brown);border-radius:4px;padding:1px 8px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:18px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px))}
+/* side panel */
+.side{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.gores{display:block;width:100%;margin-top:12px;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+@media(min-width:960px){.wrap{grid-template-columns:380px minmax(0,1fr)}.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.gores{display:none}}
+.about{border-top:1px solid var(--line);margin-top:28px;padding-top:6px;font-size:15px}
+.about h2{font-size:20px;margin:18px 0 6px}.about h3{font-size:16px;margin:14px 0 4px}.about p,.about li{margin:4px 0}.about ul{padding-left:1.2em;margin:4px 0}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button,select,input{font:inherit;color:inherit}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.chip:hover{border-color:var(--brown)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+fieldset{border:0;margin:0 0 14px;padding:0}
+legend,.lab{font-weight:700;font-size:15px;margin-bottom:4px;padding:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+label.f{display:block;font-size:14px;color:var(--mute)}
+select,input[type=number]{width:100%;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);min-height:40px}
+.checks{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}
+.checks label{display:flex;gap:6px;align-items:center;min-height:32px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--mag)}
+.w{display:grid;grid-template-columns:5.5em repeat(3,minmax(0,1fr));gap:4px;align-items:center;margin-bottom:4px;font-size:14px}
+.w button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 2px;cursor:pointer;font-size:13px;min-height:34px}
+.w button[aria-pressed=true]{background:var(--brown);border-color:var(--brown);color:#fff}
+details{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+summary{cursor:pointer;font-weight:700;font-size:15px}
+.tune{display:grid;gap:8px;margin-top:10px;font-size:14px}
+.tune label{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:2px 8px;align-items:center}
+.tune input[type=range]{grid-column:1/3;width:100%;accent-color:var(--brown)}
+.tune output{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.small{font-size:13px;color:var(--mute)}
+.mapbox{position:relative;height:clamp(280px,42vw,420px);background:var(--sea);border-radius:10px;overflow:hidden;border:1px solid var(--line);cursor:crosshair}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:3px;font-family:inherit}
+.zoom{position:absolute;right:10px;top:10px;z-index:1;font-size:13px;cursor:pointer}
+.legend{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--bg) 92%,transparent);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;line-height:1.5;pointer-events:none}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:16px 0 6px}
+.sum h2{font-size:clamp(22px,3vw,28px);margin:0;line-height:1.2}
+.types{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.types .chip{font-size:13px;min-height:32px;padding:4px 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:4px 12px}
+.card.hi{outline:2px solid var(--mag)}
+.rk{font-size:24px;font-weight:700;color:var(--mag);line-height:1.1;font-variant-numeric:tabular-nums}
+.rk.lo{color:var(--brown)}
+.nm{font-size:18px;font-weight:700;line-height:1.35;margin:0}
+.meta{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 12px}
+.tot{text-align:right}
+.tot b{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.tot span{display:block;font-size:12px;color:var(--mute)}
+.money{grid-column:2/4;font-size:15px}
+.money b{font-size:17px;white-space:nowrap}
+.bars{grid-column:2/4;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:4px}
+.bar{font-size:13px}
+.bar .t{display:flex;justify-content:space-between;gap:4px}
+.bar .t b{font-variant-numeric:tabular-nums}
+.bar .tr{height:8px;background:var(--na);border-radius:4px;overflow:hidden;margin-top:2px}
+.bar .tr i{display:block;height:100%;background:var(--brown);border-radius:4px}
+.bar.na .tr{background:repeating-linear-gradient(135deg,var(--na) 0 4px,transparent 4px 8px);border:1px dashed var(--dot)}
+.bar.na b{font-weight:400;color:var(--mute)}
+.card details{grid-column:2/4;margin-top:6px;padding-top:8px}
+.card summary{font-size:14px;color:var(--mag)}
+dl{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px 12px;margin:10px 0 0;font-size:14px}
+dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere}
+.mk{display:inline-block;min-width:1.4em;font-weight:700}
+.note{background:color-mix(in srgb,var(--brown) 10%,transparent);border-radius:6px;padding:6px 10px;font-size:14px;margin-top:8px}
+.more{display:block;margin:8px auto 0;padding:10px 22px}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:20px;text-align:center;color:var(--mute)}
+.drop{font-size:14px;color:var(--mute);margin:4px 0 0;padding-left:1.2em}
+@media(max-width:600px){.card{grid-template-columns:2em minmax(0,1fr) auto;padding:12px}.bars{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.bar{font-size:12px}.bar .t{flex-direction:column;gap:0}.nm{font-size:16px}.tot b{font-size:24px}dl{grid-template-columns:minmax(0,1fr)}dt{margin-top:4px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>三重の介護施設さがし</h1>
+  <span class="badge">試行版</span>
+  <p>地域・費用・介護度・医療・介護の質の5つで、入れる施設を点数順に並べます。</p>
+</header>
+
+<div class="wrap">
+  <aside class="side" aria-label="条件">
+    <div class="lab">例から始める</div>
+    <div class="presets" id="presets"></div>
+    <div class="row">
+      <label class="f">探す場所の中心<select id="base"></select></label>
+      <label class="f">範囲<select id="radius"><option value="5">5km</option><option value="10">10km</option><option value="15">15km</option><option value="20">20km</option><option value="30">30km</option></select></label>
+    </div>
+    <p class="small" style="margin:-6px 0 12px">地図をタップしても中心を選べます。</p>
+    <div class="row">
+      <label class="f">住民票のある市町<select id="city"></select></label>
+      <label class="f">要介護度<select id="level"></select></label>
+    </div>
+    <div class="row">
+      <label class="f">月の予算（万円）<input id="budget" type="number" min="0" step="1" inputmode="numeric" placeholder="なし"></label>
+      <label class="f">自己負担の割合<select id="ratio"><option value="1">1割</option><option value="2">2割</option><option value="3">3割</option></select></label>
+    </div>
+    <div class="row">
+      <label class="f">食費・居住費の負担段階<select id="stage"><option>第4段階</option><option>第3段階②</option><option>第3段階①</option><option>第2段階</option><option>第1段階</option></select></label>
+      <div class="checks" style="align-self:end"><label><input type="checkbox" id="dementia">認知症の診断あり</label><label><input type="checkbox" id="private">個室がいい</label></div>
+    </div>
+    <fieldset><legend>必要な医療</legend><div class="checks" id="needs"></div></fieldset>
+    <fieldset><legend>何を重視しますか</legend><div id="weights"></div></fieldset>
+    <details id="tuneBox" hidden>
+      <summary>決め方の数字を変える（試作用）</summary>
+      <p class="small">点の付け方の区切りをその場で変えて、順位がどう動くかを見られます。</p>
+      <div class="tune" id="tune"></div>
+      <label class="checks" style="margin-top:8px"><input type="checkbox" id="sepq">質の情報がない施設を一覧から外す</label>
+      <button class="chip" id="reset" style="margin-top:10px">最初の数字に戻す</button>
+    </details>
+    <button class="chip gores" id="gores" type="button">この条件の結果を見る</button>
+  </aside>
+
+  <main class="main" id="results">
+    <div class="mapbox" id="map" role="img" aria-label="三重県の施設の地図"><button class="chip zoom" id="zoom" type="button">県全体を見る</button><div class="legend"><div><i style="background:var(--mag)"></i>おすすめ上位10</div><div><i style="background:var(--brown)"></i>ほかの候補</div><div><i style="background:var(--dot)"></i>条件に合わない施設</div></div></div>
+    <div class="sum"><h2 id="headline">読み込み中…</h2><span class="small" id="sub"></span></div>
+    <div class="types" id="types"></div>
+    <div id="list"></div>
+    <details id="dropBox"><summary>入れないため外した施設</summary><ul class="drop" id="drops"></ul></details>
+    <section class="about" id="about" aria-labelledby="aboutH">
+      <h2 id="aboutH">このサイトについて</h2>
+      <p>三重県内の介護施設・高齢者向け住宅（特養、老健、介護医療院、グループホーム、介護付きホーム、住宅型有料老人ホーム、サービス付き高齢者向け住宅）977件から、入力した条件で入れる施設を選び、点数の高い順に並べます。施設探しの最初の手がかりとしてお使いください。</p>
+      <h3>並び順の決め方</h3>
+      <ul>
+        <li>まず、制度上入れない施設を外します（例：特養は原則要介護3以上、グループホームは認知症の診断があり同じ市町に住民票がある方、施設が書いている入居対象に合わない有料老人ホーム）。</li>
+        <li>残った施設に、地域（距離）・費用（予算との比べ）・介護度（同じくらいの要介護度の入居者の割合）・医療（必要な医療に対応しているか）・介護の質の5つで0〜100点を付け、「重視」は2倍、「とても重視」は3倍にして平均します。</li>
+        <li>情報が公表されていない項目は50点とし、「情報なし」と表示します。住宅型有料老人ホームとサービス付き高齢者向け住宅は、介護の質の情報が公表の対象外のため、質は「情報なし」です。</li>
+        <li>広告や掲載料はなく、施設からの依頼で順位が変わることはありません。</li>
+      </ul>
+      <h3>「介護の質」の点について</h3>
+      <p>介護サービス情報公表システムの「運営状況」で、施設が「実施している」と記入したチェック項目の割合と、職員の体制（職員1人当たりの利用者数、介護福祉士の割合、経験5年以上の割合、退職の少なさ）を、同じ種類の施設の中で比べた順位です。施設の自己申告にもとづくもので、実際のケアの良し悪しを直接はかったものではありません。見学や面談で確かめてください。</p>
+      <h3>ご注意</h3>
+      <ul>
+        <li>月額は公表データから計算した目安です。介護保険の自己負担は令和8年6月からの単位数と加算で概算しています。医療費、おむつ代、日用品などは含みません。実際の費用は施設に確認してください。</li>
+        <li>入居できるか、空きがあるかは施設に確認してください。距離は直線距離です。</li>
+        <li>施設の情報は、施設が公表システムに記入した内容です。記入の誤りや古い情報が含まれることがあります。各施設の「公表日」をご確認ください。</li>
+        <li>入力した条件はお使いの端末の中だけで計算し、どこにも送信・保存しません。</li>
+      </ul>
+      <h3>データの出所</h3>
+      <ul>
+        <li>厚生労働省「<a href="https://www.kaigokensaku.mhlw.go.jp/" target="_blank" rel="noopener">介護サービス情報公表システム</a>」三重県の事業所の詳細・運営状況、有料老人ホームとサービス付き高齢者向け住宅の一覧（2026年11月30日取得）。このサイトでは、公表された情報をもとに独自に計算・加工しています。</li>
+        <li>食費・居住費の基準額と負担限度額、介護報酬の単位数・加算率：厚生労働省の公表資料（令和8年度）。</li>
+        <li>サービス付き高齢者向け住宅の詳しい登録情報は、各住宅の「サ高住の登録情報」から国土交通省の<a href="https://www.satsuki-jutaku.mlit.go.jp/" target="_blank" rel="noopener">サービス付き高齢者向け住宅情報提供システム</a>でご覧ください。</li>
+      </ul>
+      <h3>運営者・お問い合わせ</h3>
+      <p id="contact">運営：Masashi Kadoya<br>情報の誤りのお知らせ・お問い合わせ：<a href="mailto:mkadoya1918@gmail.com">mkadoya1918@gmail.com</a></p>
+    </section>
+  </main>
+</div>
+
+<script src="engine.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CITIES = ['津市','四日市市','伊勢市','松阪市','桑名市','鈴鹿市','名張市','尾鷲市','亀山市','鳥羽市','熊野市','いなべ市','志摩市','伊賀市','木曽岬町','東員町','菰野町','朝日町','川越町','多気町','明和町','大台町','玉城町','度会町','大紀町','南伊勢町','紀北町','御浜町','紀宝町'];
+const STATIONS = [{名称:'津駅の付近',緯度:34.734,経度:136.51},{名称:'近鉄四日市駅の付近',緯度:34.9667,経度:136.6186},{名称:'伊勢市駅の付近',緯度:34.4912,経度:136.7096}];
+const PRESETS = [
+  {label:'ご家族の例（津市・要介護3・認知症）', base:'津駅の付近', 範囲km:10, 住民票の市町:'津市', 要介護度:'要介護3', 認知症の診断:true, 医療:[], 予算:13, 負担割合:1, 負担段階:'第4段階', 個室希望:false, 重視:{地域:2,費用:2,介護度:1,医療対応:1,介護の質:1}},
+  {label:'ケアマネの例（四日市市・要介護5・医療）', base:'近鉄四日市駅の付近', 範囲km:15, 住民票の市町:'四日市市', 要介護度:'要介護5', 認知症の診断:false, 医療:['たん吸引・経管栄養','夜間の看護','看取り'], 予算:18, 負担割合:1, 負担段階:'第4段階', 個室希望:false, 重視:{地域:1,費用:1,介護度:1,医療対応:3,介護の質:1}},
+  {label:'ご本人の例（伊勢市・要支援2）', base:'伊勢市駅の付近', 範囲km:10, 住民票の市町:'伊勢市', 要介護度:'要支援2', 認知症の診断:false, 医療:[], 予算:15, 負担割合:1, 負担段階:'第4段階', 個室希望:true, 重視:{地域:1,費用:1,介護度:1,医療対応:1,介護の質:2}}
+];
+const TUNE = [
+  ['AREA_EDGE','地域：範囲の端での点',0,100,5,v=>v+'点'],
+  ['AREA_OUT','地域：範囲の何倍まで残すか',1.1,3,0.1,v=>v.toFixed(1)+'倍'],
+  ['COST_FULL','費用：予算のこの割合以下で100点',0.5,1,0.05,v=>Math.round(v*100)+'%'],
+  ['COST_AT_BUDGET','費用：予算ちょうどの点',0,100,5,v=>v+'点'],
+  ['COST_ZERO','費用：予算のこの割合で0点',1.05,2,0.05,v=>Math.round(v*100)+'%'],
+  ['CARE_FULL','介護度：近い入居者がこの割合で100点',0.3,1,0.05,v=>Math.round(v*100)+'%'],
+  ['Q_WEIGHT','質：質スコアの比重（残りは職員の指標）',0,1,0.1,v=>Math.round(v*100)+'%'],
+  ['Q_MISSING','質の情報がない施設の質の点',0,100,5,v=>v+'点'],
+  ['NEUTRAL','ほかの条件で情報がないときの点',0,100,5,v=>v+'点']
+];
+const WL = ['ふつう','重視','とても重視'];
+const GROUPS = ['特養','老健','介護医療院','GH','特定施設','住宅型','サ高住'];
+const GSHORT = {特養:'特養',老健:'老健',介護医療院:'介護医療院',GH:'グループホーム',特定施設:'介護付きホーム',住宅型:'住宅型有料',サ高住:'サ高住'};
+let D = null, centers = {}, P = Object.assign({}, RE.DEF), pick = null, shown = 20, last = null, hidden = new Set();
+let U = {重視:{}, 医療:[]};
+
+// ---------- form ----------
+$('level').innerHTML = RE.LEVELS.map(l => `<option>${l}</option>`).join('');
+$('city').innerHTML = CITIES.map(c => `<option>${c}</option>`).join('');
+$('needs').innerHTML = RE.NEEDS.map((n,i) => `<label><input type="checkbox" id="need${i}" value="${n}">${n}</label>`).join('');
+$('weights').innerHTML = RE.CONDS.map((c,i) => `<div class="w" data-c="${c}"><span>${c === '医療対応' ? '医療' : c}</span>${WL.map((l,k) => `<button type="button" data-v="${k+1}" aria-pressed="false">${l}</button>`).join('')}</div>`).join('');
+$('presets').innerHTML = PRESETS.map((p,i) => `<button class="chip" data-p="${i}" aria-pressed="false">${esc(p.label)}</button>`).join('');
+$('tune').innerHTML = TUNE.map(t => `<label for="t_${t[0]}">${t[1]}<output id="o_${t[0]}"></output><input type="range" id="t_${t[0]}" min="${t[2]}" max="${t[3]}" step="${t[4]}"></label>`).join('');
+$('types').innerHTML = GROUPS.map(g => `<button class="chip" data-g="${g}" aria-pressed="true">${GSHORT[g]}</button>`).join('');
+
+function fillBase() {
+  const opts = STATIONS.map(s => s.名称).concat(CITIES.filter(c => centers[c]).map(c => c + 'の中心部'));
+  if (pick) opts.unshift('地図で選んだ地点');
+  const cur = $('base').value;
+  $('base').innerHTML = opts.map(o => `<option>${esc(o)}</option>`).join('');
+  if (opts.includes(cur)) $('base').value = cur;
+}
+function basePoint() {
+  const v = $('base').value;
+  if (v === '地図で選んだ地点' && pick) return pick;
+  const s = STATIONS.find(s => s.名称 === v); if (s) return s;
+  const c = centers[v.replace('の中心部','')]; return c ? {名称:v, 緯度:c[0], 経度:c[1]} : STATIONS[0];
+}
+function readForm() {
+  const b = parseFloat($('budget').value);
+  U = {基準地点: basePoint(), 範囲km: +$('radius').value, 住民票の市町: $('city').value, 要介護度: $('level').value,
+    認知症の診断: $('dementia').checked, 医療: RE.NEEDS.filter((n,i) => $('need'+i).checked),
+    月の予算: b > 0 ? Math.round(b * 10000) : null, 負担割合: +$('ratio').value, 負担段階: $('stage').value, 個室希望: $('private').checked,
+    重視: U.重視, 質の情報がない施設を別にする: $('sepq').checked};
+}
+function applyPreset(p) {
+  $('base').value = p.base; $('radius').value = p.範囲km; $('city').value = p.住民票の市町; $('level').value = p.要介護度;
+  $('dementia').checked = p.認知症の診断; $('private').checked = p.個室希望; $('budget').value = p.予算 ?? '';
+  $('ratio').value = p.負担割合; $('stage').value = p.負担段階;
+  RE.NEEDS.forEach((n,i) => $('need'+i).checked = p.医療.includes(n));
+  U.重視 = Object.assign({}, p.重視); syncWeights();
+}
+function syncWeights() { document.querySelectorAll('.w').forEach(r => r.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === (U.重視[r.dataset.c] || 1))))); }
+function syncTune() { TUNE.forEach(t => { $('t_'+t[0]).value = P[t[0]]; $('o_'+t[0]).textContent = t[5](+P[t[0]]); }); }
+
+// ---------- results ----------
+function bar(o, c) {
+  const v = o.s[c], na = v == null, lab = c === '医療対応' ? '医療' : c === '介護の質' ? '質' : c;
+  return `<div class="bar${na ? ' na' : ''}"><div class="t"><span>${lab}</span><b>${na ? '情報なし' : Math.round(v)}</b></div><div class="tr"><i style="width:${na ? 0 : Math.max(2, v)}%"></i></div></div>`;
+}
+function medRows(o) {
+  if (!o.med.length) return esc(o.why['医療対応']);
+  return o.med.map(e => `<div><span class="mk">${esc(e[1])}</span>${esc(e[0])}：${esc(e[2])}</div>`).join('');
+}
+function card(o, n) {
+  const f = o.f, i = o.info;
+  const cost = i ? `月 <b>${RE.yen(i['合計'])}円</b>${i['合計_最高'] > i['合計'] ? '〜' + RE.yen(i['合計_最高']) + '円' : ''}<span class="small">（住まいと食事 ${RE.yen(i['住まいと食事'])}円＋介護保険 ${RE.yen(i['自己負担'])}円、${esc(i['部屋'])}）</span>` : '<span class="small">月額は公表されていません</span>';
+  const link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : '';
+  const notes = o.notes.length ? `<div class="note">${o.notes.map(esc).join('<br>')}</div>` : '';
+  return `<article class="card" id="c${n}"><div class="rk${n > 10 ? ' lo' : ''}">${n}</div>
+  <div><h3 class="nm">${esc(f.n)}</h3><div class="meta"><span>${esc(f.t)}</span><span>${esc(f.c)}</span><span>${o.d.toFixed(1)}km</span>${f.cap ? `<span>定員${esc(f.cap)}人</span>` : ''}</div></div>
+  <div class="tot"><b>${o.total.toFixed(0)}</b><span>総合点</span></div>
+  <div class="money">${cost}</div>
+  <div class="bars">${RE.CONDS.map(c => bar(o, c)).join('')}</div>
+  <details><summary>点の理由と施設の情報</summary>
+  <dl><dt>地域</dt><dd>${esc(o.why['地域'])}</dd><dt>費用</dt><dd>${esc(o.why['費用'])}</dd><dt>介護度</dt><dd>${esc(o.why['介護度'])}</dd>
+  <dt>医療</dt><dd>${medRows(o)}</dd><dt>介護の質</dt><dd>${esc(o.why['介護の質'])}</dd>
+  <dt>住所</dt><dd>${esc(f.a)}</dd>${f.tel ? `<dt>電話</dt><dd>${esc(f.tel)}</dd>` : ''}${f.wait ? `<dt>待機者</dt><dd>${esc(f.wait)}人</dd>` : ''}
+  ${f.cn ? `<dt>費用の注意</dt><dd>${esc(f.cn)}</dd>` : ''}
+  <dt>くわしく</dt><dd>${[link(f.hp, '施設のサイト'), link(f.pub, '公表システムのページ'), link(f.sj, 'サ高住の登録情報（国土交通省）')].filter(Boolean).join('　') || '－'}</dd>${f.pd ? `<dt>公表日</dt><dd>${esc(f.pd.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日'))}</dd>` : ''}
+  <dt>データ</dt><dd>5条件のうち ${o.sure} つは公表データで確かめられた点です</dd></dl>${notes}</details></article>`;
+}
+function run() {
+  if (!D) return;
+  readForm();
+  const r = RE.recommend(D.facs, U, D.meta, P);
+  last = r;
+  const list = r.out.filter(o => !hidden.has(o.f.g));
+  const b = U.基準地点;
+  $('headline').textContent = list.length ? `入れる候補 ${list.length}件` : '条件に合う施設がありません';
+  $('sub').textContent = `${b.名称}から${U.範囲km}km・${U.要介護度}${U.月の予算 ? '・予算 月' + RE.yen(U.月の予算) + '円' : ''}`;
+  $('list').innerHTML = list.length ? list.slice(0, shown).map((o, k) => card(o, k + 1)).join('') +
+    (list.length > shown ? `<button class="chip more" id="more">次の20件を見る（残り${list.length - shown}件）</button>` : '')
+    : `<div class="empty">範囲を広げるか、施設の種類や条件を見直してください。外した理由は下にあります。</div>`;
+  const dr = Object.entries(r.dropped).sort((a, b) => b[1] - a[1]);
+  $('drops').innerHTML = dr.map(([k, v]) => `<li>${esc(k)}：${v}件</li>`).join('');
+  drawMap(list);
+}
+
+// ---------- map ----------
+let proj = null, wide = false;
+function drawMap(list) {
+  const box = $('map'), W = box.clientWidth, H = box.clientHeight;
+  if (W < 100 || H < 100) return; // 画面に出る前（幅0）のときは描かない
+  const pts = D.facs.filter(f => f.lat != null);
+  const lat0 = 34.5, kx = Math.cos(lat0 * Math.PI / 180), b = U.基準地点;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  if (wide) pts.forEach(f => { x0 = Math.min(x0, f.lon * kx); x1 = Math.max(x1, f.lon * kx); y0 = Math.min(y0, f.lat); y1 = Math.max(y1, f.lat); });
+  else { const dl = U.範囲km * P.AREA_OUT * 1.1 / 111.2; x0 = b.経度 * kx - dl; x1 = b.経度 * kx + dl; y0 = b.緯度 - dl; y1 = b.緯度 + dl; }
+  const pad = 22, s = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0));
+  const ox = (W - s * (x1 - x0)) / 2, oy = (H - s * (y1 - y0)) / 2;
+  const X = lon => ox + (lon * kx - x0) * s, Y = lat => oy + (y1 - lat) * s;
+  proj = {inv: (px, py) => [y1 - (py - oy) / s, ((px - ox) / s + x0) / kx]};
+  const cand = new Map(list.map((o, k) => [o.f.id, k]));
+  const bx = X(b.経度), by = Y(b.緯度), rpx = U.範囲km / 111.2 * s;
+  let h = `<svg viewBox="0 0 ${W} ${H}" overflow="hidden">`;
+  h += `<circle cx="${bx}" cy="${by}" r="${rpx * P.AREA_OUT}" fill="none" stroke="var(--brown)" stroke-dasharray="4 4" opacity=".6"/>`;
+  h += `<circle cx="${bx}" cy="${by}" r="${rpx}" fill="var(--bg)" fill-opacity=".55" stroke="var(--brown)" stroke-width="1.5"/>`;
+  h += pts.filter(f => !cand.has(f.id)).map(f => `<circle cx="${X(f.lon).toFixed(1)}" cy="${Y(f.lat).toFixed(1)}" r="2" fill="var(--dot)"/>`).join('');
+  h += list.slice(10).map(o => `<circle cx="${X(o.f.lon).toFixed(1)}" cy="${Y(o.f.lat).toFixed(1)}" r="3.2" fill="var(--brown)"/>`).join('');
+  h += list.slice(0, 10).reverse().map(o => { const k = cand.get(o.f.id) + 1, x = X(o.f.lon), y = Y(o.f.lat);
+    return `<g data-k="${k}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="9" fill="var(--mag)" stroke="var(--bg)" stroke-width="1.5"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" style="stroke:none">${k}</text></g>`; }).join('');
+  h += `<path d="M${bx - 8} ${by}h16M${bx} ${by - 8}v16" stroke="var(--ink)" stroke-width="2.5"/><text x="${bx + 10}" y="${by - 10}" font-size="13" font-weight="700" fill="var(--ink)">${esc(b.名称)}</text>`;
+  $('zoom').textContent = wide ? '探す範囲を大きく見る' : '県全体を見る';
+  box.querySelector('svg')?.remove();
+  box.insertAdjacentHTML('afterbegin', h + '</svg>');
+}
+$('map').addEventListener('click', e => {
+  if (e.target.id === 'zoom') { wide = !wide; drawMap(last.out.filter(o => !hidden.has(o.f.g))); return; }
+  const g = e.target.closest('g[data-k]');
+  if (g) { const c = $('c' + g.dataset.k); if (c) { c.scrollIntoView({behavior:'smooth', block:'center'}); c.classList.add('hi'); setTimeout(() => c.classList.remove('hi'), 1600); } return; }
+  if (!proj) return;
+  const r = $('map').getBoundingClientRect(), [lat, lon] = proj.inv(e.clientX - r.left, e.clientY - r.top);
+  pick = {名称:'地図で選んだ地点', 緯度:lat, 経度:lon}; fillBase(); $('base').value = '地図で選んだ地点'; clearPreset(); run();
+});
+const mapRO = new ResizeObserver(() => { if (last) drawMap(last.out.filter(o => !hidden.has(o.f.g))); });
+mapRO.observe($('map'));
+
+// ---------- events ----------
+function clearPreset() { document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', 'false')); }
+document.querySelector('.side').addEventListener('input', e => { if (e.target.type === 'range') { const k = e.target.id.slice(2); P[k] = +e.target.value; syncTune(); } else clearPreset(); shown = 20; run(); });
+$('city').addEventListener('change', () => { const v = $('city').value + 'の中心部'; if ($('base').value.endsWith('の中心部')) $('base').value = v; run(); });
+$('presets').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; applyPreset(PRESETS[+b.dataset.p]); clearPreset(); b.setAttribute('aria-pressed', 'true'); shown = 20; run(); });
+$('weights').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; U.重視[b.parentNode.dataset.c] = +b.dataset.v; syncWeights(); clearPreset(); run(); });
+$('types').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; const g = b.dataset.g; hidden.has(g) ? hidden.delete(g) : hidden.add(g); b.setAttribute('aria-pressed', String(!hidden.has(g))); shown = 20; run(); });
+$('list').addEventListener('click', e => { if (e.target.id === 'more') { shown += 20; run(); } });
+$('reset').addEventListener('click', () => { P = Object.assign({}, RE.DEF); $('sepq').checked = false; syncTune(); run(); });
+
+if (/tune/.test(location.hash + location.search)) $('tuneBox').hidden = false;
+$('gores').addEventListener('click', () => $('results').scrollIntoView({behavior:'smooth'}));
+fetch('facilities.json').then(r => r.json()).then(d => {
+  D = d;
+  const acc = {};
+  D.facs.forEach(f => { if (f.lat == null) return; (acc[f.c] = acc[f.c] || []).push(f); });
+  Object.entries(acc).forEach(([c, fs]) => { // 市町の施設の平均位置にいちばん近い施設の場所を「中心部」とする
+    const mx = fs.reduce((a, f) => a + f.lat, 0) / fs.length, my = fs.reduce((a, f) => a + f.lon, 0) / fs.length;
+    const m = fs.reduce((a, f) => (RE.km(mx, my, f.lat, f.lon) < RE.km(mx, my, a.lat, a.lon) ? f : a));
+    centers[c] = [m.lat, m.lon];
+  });
+  fillBase(); syncTune(); applyPreset(PRESETS[0]); $('presets').firstChild.setAttribute('aria-pressed', 'true'); run();
+}).catch(() => { $('headline').textContent = '施設データを読み込めませんでした'; });
+}
+</script>
+</body>
+</html>
