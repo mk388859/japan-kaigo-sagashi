@@ -37,7 +37,7 @@ var RE = (function () {
     }
     if (f.ch) {
       if (g === '特定施設' && i < 3) return [false, '地域密着型の介護付きホームは要介護1以上が対象', []];
-      if (u['住民票の市町'] !== f.c) return [false, '地域密着型は、その市町に住民票がある方が対象', []];
+      if (u['住民票の市町'] !== f.c) return [false, '地域密着型は、その市町村に住民票がある方が対象', []];
     }
     if ((g === '特定施設' || g === '住宅型') && f.t.indexOf('地域密着型') < 0) {
       var want = i === 0 ? '自立' : (i < 3 ? '要支援' : '要介護');
@@ -86,7 +86,7 @@ var RE = (function () {
       return [opts, notes];
     }
     if (!f.rooms || !cps) return [[], ['月額が公表されていない']];
-    if (f.nofood) notes.push('食費が公表されていないので、県内の住宅型有料老人ホームの中央値（月' + yen(f.fa || M.food_assumed) + '円）を足した');
+    if (f.nofood) notes.push('食費が公表されていないので、' + (f.fo ? 'このサイトで扱う県全体' : '県内') + 'の住宅型有料老人ホームの中央値（月' + yen(f.fa || M.food_assumed) + '円）を足した');
     if (g === '特定施設' && i === 0) notes.push('自立の方は介護保険の自己負担なし（施設独自のサービス費がかかることがある）');
     if ((g === '住宅型' || g === 'サ高住') && i > 0) notes.push('介護保険の自己負担は、上限の' + pct(M.use_rate[lv]) + 'を使った場合の目安（使う量で変わる）');
     f.rooms.forEach(function (rm, k) { opts.push([rm[0], rm[1], copay(cps[k])]); });
@@ -167,6 +167,7 @@ var RE = (function () {
       var f = o.f, info = o.info, known = {}, B = u['月の予算'];
       CONDS.forEach(function (c) { known[c] = o.s[c] != null; });
       if (f.town) o.notes.push('住所が町名までしか公表されていないので、距離はおおよそ');
+      if (f.est) o.notes.push('公表データの位置が誤りか空欄のため、同じ町名など近くのほかの事業所の位置から推定した。距離はおおよそ');
       o.why['費用'] = info ? ('月' + yen(info['合計']) + '円' + (info['合計_最高'] > info['合計'] ? '〜' + yen(info['合計_最高']) + '円' : '') +
         '（住まいと食事' + yen(info['住まいと食事']) + '円＋介護保険の自己負担' + yen(info['自己負担']) + '円、' + info['部屋'] + '）' +
         (B ? '。予算の' + pct(info['合計'] / B) : '')) : '月額が公表されていない';
