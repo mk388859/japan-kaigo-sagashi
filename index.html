@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="三重県の介護施設・高齢者向け住宅977件から、地域・費用・介護度・医療・介護の質の5つで、入れる施設を点数順に並べます。">
-<title>三重の介護施設さがし</title>
+<meta name="description" content="三重県と岐阜県の介護施設・高齢者向け住宅2,037件から、地域・費用・介護度・医療・介護の質の5つで、入れる施設を点数順に並べます。">
+<title>三重・岐阜の介護施設さがし</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -92,11 +92,11 @@ dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere}
 .drop{font-size:14px;color:var(--mute);margin:4px 0 0;padding-left:1.2em}
 @media(max-width:600px){.card{grid-template-columns:2em minmax(0,1fr) auto;padding:12px}.bars{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.bar{font-size:12px}.bar .t{flex-direction:column;gap:0}.nm{font-size:16px}.tot b{font-size:24px}dl{grid-template-columns:minmax(0,1fr)}dt{margin-top:4px}}
 </style>
+
 </head>
 <body>
-
 <header class="top">
-  <h1>三重の介護施設さがし</h1>
+  <h1 id="siteTitle">介護施設さがし</h1>
   <span class="badge">試行版</span>
   <p>地域・費用・介護度・医療・介護の質の5つで、入れる施設を点数順に並べます。</p>
 </header>
@@ -111,7 +111,10 @@ dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere}
     </div>
     <p class="small" style="margin:-6px 0 12px">地図をタップしても中心を選べます。</p>
     <div class="row">
+      <label class="f">住民票のある県<select id="pref"></select></label>
       <label class="f">住民票のある市町<select id="city"></select></label>
+    </div>
+    <div class="row">
       <label class="f">要介護度<select id="level"></select></label>
     </div>
     <div class="row">
@@ -135,14 +138,14 @@ dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere}
   </aside>
 
   <main class="main" id="results">
-    <div class="mapbox" id="map" role="img" aria-label="三重県の施設の地図"><button class="chip zoom" id="zoom" type="button">県全体を見る</button><div class="legend"><div><i style="background:var(--mag)"></i>おすすめ上位10</div><div><i style="background:var(--brown)"></i>ほかの候補</div><div><i style="background:var(--dot)"></i>条件に合わない施設</div></div></div>
+    <div class="mapbox" id="map" role="img" aria-label="施設の地図"><button class="chip zoom" id="zoom" type="button">全体を見る</button><div class="legend"><div><i style="background:var(--mag)"></i>おすすめ上位10</div><div><i style="background:var(--brown)"></i>ほかの候補</div><div><i style="background:var(--dot)"></i>条件に合わない施設</div></div></div>
     <div class="sum"><h2 id="headline">読み込み中…</h2><span class="small" id="sub"></span></div>
     <div class="types" id="types"></div>
     <div id="list"></div>
     <details id="dropBox"><summary>入れないため外した施設</summary><ul class="drop" id="drops"></ul></details>
     <section class="about" id="about" aria-labelledby="aboutH">
       <h2 id="aboutH">このサイトについて</h2>
-      <p>三重県内の介護施設・高齢者向け住宅（特養、老健、介護医療院、グループホーム、介護付きホーム、住宅型有料老人ホーム、サービス付き高齢者向け住宅）977件から、入力した条件で入れる施設を選び、点数の高い順に並べます。施設探しの最初の手がかりとしてお使いください。</p>
+      <p><span id="aboutArea">対象の県</span>の介護施設・高齢者向け住宅（特養、老健、介護医療院、グループホーム、介護付きホーム、住宅型有料老人ホーム、サービス付き高齢者向け住宅）<span id="aboutCount"></span>件から、入力した条件で入れる施設を選び、点数の高い順に並べます。探す範囲が県境をまたぐときは、隣の県の施設も候補に入ります。施設探しの最初の手がかりとしてお使いください。</p>
       <h3>並び順の決め方</h3>
       <ul>
         <li>まず、制度上入れない施設を外します（例：特養は原則要介護3以上、グループホームは認知症の診断があり同じ市町に住民票がある方、施設が書いている入居対象に合わない有料老人ホーム）。</li>
@@ -151,7 +154,7 @@ dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere}
         <li>広告や掲載料はなく、施設からの依頼で順位が変わることはありません。</li>
       </ul>
       <h3>「介護の質」の点について</h3>
-      <p>介護サービス情報公表システムの「運営状況」で、施設が「実施している」と記入したチェック項目の割合と、職員の体制（職員1人当たりの利用者数、介護福祉士の割合、経験5年以上の割合、退職の少なさ）を、同じ種類の施設の中で比べた順位です。施設の自己申告にもとづくもので、実際のケアの良し悪しを直接はかったものではありません。見学や面談で確かめてください。</p>
+      <p>介護サービス情報公表システムの「運営状況」で、施設が「実施している」と記入したチェック項目の割合と、職員の体制（職員1人当たりの利用者数、介護福祉士の割合、経験5年以上の割合、退職の少なさ）を、このサイトで扱うすべての県の同じ種類の施設の中で比べた順位です。施設の自己申告にもとづくもので、実際のケアの良し悪しを直接はかったものではありません。見学や面談で確かめてください。</p>
       <h3>ご注意</h3>
       <ul>
         <li>月額は公表データから計算した目安です。介護保険の自己負担は令和8年6月からの単位数と加算で概算しています。医療費、おむつ代、日用品などは含みません。実際の費用は施設に確認してください。</li>
@@ -161,7 +164,8 @@ dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere}
       </ul>
       <h3>データの出所</h3>
       <ul>
-        <li>厚生労働省「<a href="https://www.kaigokensaku.mhlw.go.jp/" target="_blank" rel="noopener">介護サービス情報公表システム</a>」三重県の事業所の詳細・運営状況、有料老人ホームとサービス付き高齢者向け住宅の一覧（2026年11月30日取得）。このサイトでは、公表された情報をもとに独自に計算・加工しています。</li>
+        <li>厚生労働省「<a href="https://www.kaigokensaku.mhlw.go.jp/" target="_blank" rel="noopener">介護サービス情報公表システム</a>」<span id="srcPrefs">各県</span>の事業所の詳細・運営状況、有料老人ホームとサービス付き高齢者向け住宅の一覧（<span id="srcDates">2026年11月30日</span>取得）。このサイトでは、公表された情報をもとに独自に計算・加工しています。</li>
+        <li>施設の一覧（三重県以外）：厚生労働省「介護サービス情報公表システム」から抽出したデータ（<a href="https://www.mhlw.go.jp/stf/kaigo-kouhyou_opendata.html" target="_blank" rel="noopener">オープンデータ</a>、令和8年7月9日版、CC BY 4.0）を加工して作成。</li>
         <li>食費・居住費の基準額と負担限度額、介護報酬の単位数・加算率：厚生労働省の公表資料（令和8年度）。</li>
         <li>サービス付き高齢者向け住宅の詳しい登録情報は、各住宅の「サ高住の登録情報」から国土交通省の<a href="https://www.satsuki-jutaku.mlit.go.jp/" target="_blank" rel="noopener">サービス付き高齢者向け住宅情報提供システム</a>でご覧ください。</li>
       </ul>
@@ -176,12 +180,17 @@ dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere}
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CITIES = ['津市','四日市市','伊勢市','松阪市','桑名市','鈴鹿市','名張市','尾鷲市','亀山市','鳥羽市','熊野市','いなべ市','志摩市','伊賀市','木曽岬町','東員町','菰野町','朝日町','川越町','多気町','明和町','大台町','玉城町','度会町','大紀町','南伊勢町','紀北町','御浜町','紀宝町'];
-const STATIONS = [{名称:'津駅の付近',緯度:34.734,経度:136.51},{名称:'近鉄四日市駅の付近',緯度:34.9667,経度:136.6186},{名称:'伊勢市駅の付近',緯度:34.4912,経度:136.7096}];
+// 県ごとの駅（探す場所の中心の候補）。市町の「中心部」はデータから作る
+const STATIONS = {
+  三重県: [{名称:'津駅の付近',緯度:34.734,経度:136.51},{名称:'近鉄四日市駅の付近',緯度:34.9667,経度:136.6186},{名称:'伊勢市駅の付近',緯度:34.4912,経度:136.7096}],
+  岐阜県: [{名称:'岐阜駅の付近',緯度:35.4094,経度:136.7564}]
+};
+const allStations = () => Object.values(STATIONS).flat();
 const PRESETS = [
-  {label:'ご家族の例（津市・要介護3・認知症）', base:'津駅の付近', 範囲km:10, 住民票の市町:'津市', 要介護度:'要介護3', 認知症の診断:true, 医療:[], 予算:13, 負担割合:1, 負担段階:'第4段階', 個室希望:false, 重視:{地域:2,費用:2,介護度:1,医療対応:1,介護の質:1}},
-  {label:'ケアマネの例（四日市市・要介護5・医療）', base:'近鉄四日市駅の付近', 範囲km:15, 住民票の市町:'四日市市', 要介護度:'要介護5', 認知症の診断:false, 医療:['たん吸引・経管栄養','夜間の看護','看取り'], 予算:18, 負担割合:1, 負担段階:'第4段階', 個室希望:false, 重視:{地域:1,費用:1,介護度:1,医療対応:3,介護の質:1}},
-  {label:'ご本人の例（伊勢市・要支援2）', base:'伊勢市駅の付近', 範囲km:10, 住民票の市町:'伊勢市', 要介護度:'要支援2', 認知症の診断:false, 医療:[], 予算:15, 負担割合:1, 負担段階:'第4段階', 個室希望:true, 重視:{地域:1,費用:1,介護度:1,医療対応:1,介護の質:2}}
+  {label:'ご家族の例（津市・要介護3・認知症）', base:'津駅の付近', 範囲km:10, 住民票の県:'三重県', 住民票の市町:'三重県津市', 要介護度:'要介護3', 認知症の診断:true, 医療:[], 予算:13, 負担割合:1, 負担段階:'第4段階', 個室希望:false, 重視:{地域:2,費用:2,介護度:1,医療対応:1,介護の質:1}},
+  {label:'ケアマネの例（四日市市・要介護5・医療）', base:'近鉄四日市駅の付近', 範囲km:15, 住民票の県:'三重県', 住民票の市町:'三重県四日市市', 要介護度:'要介護5', 認知症の診断:false, 医療:['たん吸引・経管栄養','夜間の看護','看取り'], 予算:18, 負担割合:1, 負担段階:'第4段階', 個室希望:false, 重視:{地域:1,費用:1,介護度:1,医療対応:3,介護の質:1}},
+  {label:'ご本人の例（伊勢市・要支援2）', base:'伊勢市駅の付近', 範囲km:10, 住民票の県:'三重県', 住民票の市町:'三重県伊勢市', 要介護度:'要支援2', 認知症の診断:false, 医療:[], 予算:15, 負担割合:1, 負担段階:'第4段階', 個室希望:true, 重視:{地域:1,費用:1,介護度:1,医療対応:1,介護の質:2}},
+  {label:'岐阜の例（岐阜市・要介護4）', base:'岐阜駅の付近', 範囲km:10, 住民票の県:'岐阜県', 住民票の市町:'岐阜県岐阜市', 要介護度:'要介護4', 認知症の診断:false, 医療:['たん吸引・経管栄養'], 予算:15, 負担割合:1, 負担段階:'第4段階', 個室希望:false, 重視:{地域:1,費用:2,介護度:1,医療対応:1,介護の質:1}}
 ];
 const TUNE = [
   ['AREA_EDGE','地域：範囲の端での点',0,100,5,v=>v+'点'],
@@ -197,30 +206,40 @@ const TUNE = [
 const WL = ['ふつう','重視','とても重視'];
 const GROUPS = ['特養','老健','介護医療院','GH','特定施設','住宅型','サ高住'];
 const GSHORT = {特養:'特養',老健:'老健',介護医療院:'介護医療院',GH:'グループホーム',特定施設:'介護付きホーム',住宅型:'住宅型有料',サ高住:'サ高住'};
-let D = null, centers = {}, P = Object.assign({}, RE.DEF), pick = null, shown = 20, last = null, hidden = new Set();
+let D = null, META = null, loaded = {}, centers = {}, P = Object.assign({}, RE.DEF), pick = null, shown = 20, last = null, hidden = new Set();
 let U = {重視:{}, 医療:[]};
 
 // ---------- form ----------
 $('level').innerHTML = RE.LEVELS.map(l => `<option>${l}</option>`).join('');
-$('city').innerHTML = CITIES.map(c => `<option>${c}</option>`).join('');
 $('needs').innerHTML = RE.NEEDS.map((n,i) => `<label><input type="checkbox" id="need${i}" value="${n}">${n}</label>`).join('');
 $('weights').innerHTML = RE.CONDS.map((c,i) => `<div class="w" data-c="${c}"><span>${c === '医療対応' ? '医療' : c}</span>${WL.map((l,k) => `<button type="button" data-v="${k+1}" aria-pressed="false">${l}</button>`).join('')}</div>`).join('');
 $('presets').innerHTML = PRESETS.map((p,i) => `<button class="chip" data-p="${i}" aria-pressed="false">${esc(p.label)}</button>`).join('');
 $('tune').innerHTML = TUNE.map(t => `<label for="t_${t[0]}">${t[1]}<output id="o_${t[0]}"></output><input type="range" id="t_${t[0]}" min="${t[2]}" max="${t[3]}" step="${t[4]}"></label>`).join('');
 $('types').innerHTML = GROUPS.map(g => `<button class="chip" data-g="${g}" aria-pressed="true">${GSHORT[g]}</button>`).join('');
 
+const prefOf = name => META.prefs.find(p => p.name === name);
+const short = (c, pref) => c.startsWith(pref) ? c.slice(pref.length) : c;
+function fillCities() {
+  const p = prefOf($('pref').value), cur = $('city').value;
+  $('city').innerHTML = p.cities.map(c => `<option value="${esc(c)}">${esc(short(c, p.name))}</option>`).join('');
+  if (p.cities.includes(cur)) $('city').value = cur;
+}
 function fillBase() {
-  const opts = STATIONS.map(s => s.名称).concat(CITIES.filter(c => centers[c]).map(c => c + 'の中心部'));
-  if (pick) opts.unshift('地図で選んだ地点');
+  const pref = $('pref').value, p = prefOf(pref);
+  const opts = (STATIONS[pref] || []).map(s => [s.名称, s.名称]).concat(p.cities.filter(c => centers[c]).map(c => [c + 'の中心部', short(c, pref) + 'の中心部']));
+  if (pick) opts.unshift(['地図で選んだ地点', '地図で選んだ地点']);
   const cur = $('base').value;
-  $('base').innerHTML = opts.map(o => `<option>${esc(o)}</option>`).join('');
-  if (opts.includes(cur)) $('base').value = cur;
+  $('base').innerHTML = opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('');
+  if (opts.some(o => o[0] === cur)) $('base').value = cur;
 }
 function basePoint() {
   const v = $('base').value;
   if (v === '地図で選んだ地点' && pick) return pick;
-  const s = STATIONS.find(s => s.名称 === v); if (s) return s;
-  const c = centers[v.replace('の中心部','')]; return c ? {名称:v, 緯度:c[0], 経度:c[1]} : STATIONS[0];
+  const s = allStations().find(s => s.名称 === v); if (s) return s;
+  const c = centers[v.replace('の中心部','')];
+  if (c) return {名称: short(v, $('pref').value), 緯度:c[0], 経度:c[1]};
+  const p = prefOf($('pref').value), st = (STATIONS[p.name] || [])[0];
+  return st || {名称: p.name + 'の中央', 緯度: (p.box[0] + p.box[1]) / 2, 経度: (p.box[2] + p.box[3]) / 2};
 }
 function readForm() {
   const b = parseFloat($('budget').value);
@@ -230,6 +249,7 @@ function readForm() {
     重視: U.重視, 質の情報がない施設を別にする: $('sepq').checked};
 }
 function applyPreset(p) {
+  $('pref').value = p.住民票の県; fillCities(); fillBase();
   $('base').value = p.base; $('radius').value = p.範囲km; $('city').value = p.住民票の市町; $('level').value = p.要介護度;
   $('dementia').checked = p.認知症の診断; $('private').checked = p.個室希望; $('budget').value = p.予算 ?? '';
   $('ratio').value = p.負担割合; $('stage').value = p.負担段階;
@@ -266,8 +286,37 @@ function card(o, n) {
   <dt>くわしく</dt><dd>${[link(f.hp, '施設のサイト'), link(f.pub, '公表システムのページ'), link(f.sj, 'サ高住の登録情報（国土交通省）')].filter(Boolean).join('　') || '－'}</dd>${f.pd ? `<dt>公表日</dt><dd>${esc(f.pd.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日'))}</dd>` : ''}
   <dt>データ</dt><dd>5条件のうち ${o.sure} つは公表データで確かめられた点です</dd></dl>${notes}</details></article>`;
 }
+// 探す範囲（範囲の1.5倍まで）にかかる県と、住民票のある県のデータを読み込む
+function neededPrefs() {
+  const b = basePoint(), dl = $('radius').value * P.AREA_OUT * 1.05 / 111.2, dk = dl / Math.cos(b.緯度 * Math.PI / 180);
+  return META.prefs.filter(p => p.name === $('pref').value ||
+    (b.緯度 + dl >= p.box[0] && b.緯度 - dl <= p.box[1] && b.経度 + dk >= p.box[2] && b.経度 - dk <= p.box[3])).map(p => p.slug);
+}
+function loadPrefs(slugs) {
+  const todo = slugs.filter(s => !loaded[s]);
+  todo.forEach(s => { loaded[s] = fetch('facilities_' + s + '.json').then(r => r.json()).then(d => {
+    D.facs = D.facs.concat(d.facs); addCenters(d.facs); }); });
+  return Promise.all(slugs.map(s => loaded[s]));
+}
+function addCenters(facs) {
+  const acc = {};
+  facs.forEach(f => { if (f.lat == null) return; (acc[f.c] = acc[f.c] || []).push(f); });
+  Object.entries(acc).forEach(([c, fs]) => { // 市町の施設の平均位置にいちばん近い施設の場所を「中心部」とする
+    const mx = fs.reduce((a, f) => a + f.lat, 0) / fs.length, my = fs.reduce((a, f) => a + f.lon, 0) / fs.length;
+    const m = fs.reduce((a, f) => (RE.km(mx, my, f.lat, f.lon) < RE.km(mx, my, a.lat, a.lon) ? f : a));
+    centers[c] = [m.lat, m.lon];
+  });
+}
+let runSeq = 0;
 function run() {
   if (!D) return;
+  const need = neededPrefs(), seq = ++runSeq;
+  if (need.some(s => !loaded[s] || !loaded[s].done)) {
+    $('headline').textContent = '読み込み中…';
+    loadPrefs(need).then(() => { need.forEach(s => loaded[s].done = true); fillBase(); if (seq === runSeq) run(); })
+      .catch(() => { $('headline').textContent = '施設データを読み込めませんでした'; });
+    return;
+  }
   readForm();
   const r = RE.recommend(D.facs, U, D.meta, P);
   last = r;
@@ -307,7 +356,7 @@ function drawMap(list) {
   h += list.slice(0, 10).reverse().map(o => { const k = cand.get(o.f.id) + 1, x = X(o.f.lon), y = Y(o.f.lat);
     return `<g data-k="${k}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="9" fill="var(--mag)" stroke="var(--bg)" stroke-width="1.5"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" style="stroke:none">${k}</text></g>`; }).join('');
   h += `<path d="M${bx - 8} ${by}h16M${bx} ${by - 8}v16" stroke="var(--ink)" stroke-width="2.5"/><text x="${bx + 10}" y="${by - 10}" font-size="13" font-weight="700" fill="var(--ink)">${esc(b.名称)}</text>`;
-  $('zoom').textContent = wide ? '探す範囲を大きく見る' : '県全体を見る';
+  $('zoom').textContent = wide ? '探す範囲を大きく見る' : '全体を見る';
   box.querySelector('svg')?.remove();
   box.insertAdjacentHTML('afterbegin', h + '</svg>');
 }
@@ -326,6 +375,8 @@ mapRO.observe($('map'));
 function clearPreset() { document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', 'false')); }
 document.querySelector('.side').addEventListener('input', e => { if (e.target.type === 'range') { const k = e.target.id.slice(2); P[k] = +e.target.value; syncTune(); } else clearPreset(); shown = 20; run(); });
 $('city').addEventListener('change', () => { const v = $('city').value + 'の中心部'; if ($('base').value.endsWith('の中心部')) $('base').value = v; run(); });
+$('pref').addEventListener('change', () => { fillCities(); pick = null; fillBase(); const c = $('city').value + 'の中心部';
+  if ([...$('base').options].some(o => o.value === c)) $('base').value = c; clearPreset(); run(); });
 $('presets').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; applyPreset(PRESETS[+b.dataset.p]); clearPreset(); b.setAttribute('aria-pressed', 'true'); shown = 20; run(); });
 $('weights').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; U.重視[b.parentNode.dataset.c] = +b.dataset.v; syncWeights(); clearPreset(); run(); });
 $('types').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; const g = b.dataset.g; hidden.has(g) ? hidden.delete(g) : hidden.add(g); b.setAttribute('aria-pressed', String(!hidden.has(g))); shown = 20; run(); });
@@ -334,16 +385,16 @@ $('reset').addEventListener('click', () => { P = Object.assign({}, RE.DEF); $('s
 
 if (/tune/.test(location.hash + location.search)) $('tuneBox').hidden = false;
 $('gores').addEventListener('click', () => $('results').scrollIntoView({behavior:'smooth'}));
-fetch('facilities.json').then(r => r.json()).then(d => {
-  D = d;
-  const acc = {};
-  D.facs.forEach(f => { if (f.lat == null) return; (acc[f.c] = acc[f.c] || []).push(f); });
-  Object.entries(acc).forEach(([c, fs]) => { // 市町の施設の平均位置にいちばん近い施設の場所を「中心部」とする
-    const mx = fs.reduce((a, f) => a + f.lat, 0) / fs.length, my = fs.reduce((a, f) => a + f.lon, 0) / fs.length;
-    const m = fs.reduce((a, f) => (RE.km(mx, my, f.lat, f.lon) < RE.km(mx, my, a.lat, a.lon) ? f : a));
-    centers[c] = [m.lat, m.lon];
-  });
-  fillBase(); syncTune(); applyPreset(PRESETS[0]); $('presets').firstChild.setAttribute('aria-pressed', 'true'); run();
+fetch('prefs.json').then(r => r.json()).then(m => {
+  META = m; D = {meta: m, facs: []};
+  const names = m.prefs.map(p => p.name.replace(/[県府都]$/, ''));
+  const title = names.join('・') + 'の介護施設さがし';
+  $('siteTitle').textContent = title; document.title = title;
+  $('aboutArea').textContent = m.prefs.map(p => p.name).join('・');
+  $('aboutCount').textContent = m.prefs.reduce((a, p) => a + p.count, 0).toLocaleString('ja-JP');
+  $('srcPrefs').textContent = m.prefs.map(p => p.name).join('・');
+  $('pref').innerHTML = m.prefs.map(p => `<option>${esc(p.name)}</option>`).join('');
+  syncTune(); applyPreset(PRESETS[0]); $('presets').firstChild.setAttribute('aria-pressed', 'true'); run();
 }).catch(() => { $('headline').textContent = '施設データを読み込めませんでした'; });
 }
 </script>

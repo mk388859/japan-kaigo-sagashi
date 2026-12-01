@@ -86,7 +86,7 @@ var RE = (function () {
       return [opts, notes];
     }
     if (!f.rooms || !cps) return [[], ['月額が公表されていない']];
-    if (f.nofood) notes.push('食費が公表されていないので、県内の住宅型有料老人ホームの中央値（月' + yen(M.food_assumed) + '円）を足した');
+    if (f.nofood) notes.push('食費が公表されていないので、県内の住宅型有料老人ホームの中央値（月' + yen(f.fa || M.food_assumed) + '円）を足した');
     if (g === '特定施設' && i === 0) notes.push('自立の方は介護保険の自己負担なし（施設独自のサービス費がかかることがある）');
     if ((g === '住宅型' || g === 'サ高住') && i > 0) notes.push('介護保険の自己負担は、上限の' + pct(M.use_rate[lv]) + 'を使った場合の目安（使う量で変わる）');
     f.rooms.forEach(function (rm, k) { opts.push([rm[0], rm[1], copay(cps[k])]); });
