@@ -52,12 +52,29 @@ summary{cursor:pointer;font-weight:700;font-size:15px}
 .tune input[type=range]{grid-column:1/3;width:100%;accent-color:var(--brown)}
 .tune output{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
 .small{font-size:13px;color:var(--mute)}
-.mapbox{position:relative;height:clamp(280px,42vw,420px);background:var(--sea);border-radius:10px;overflow:hidden;border:1px solid var(--line);cursor:crosshair}
-.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{paint-order:stroke;stroke:var(--bg);stroke-width:3px;font-family:inherit}
-.zoom{position:absolute;right:10px;top:10px;z-index:1;font-size:13px;cursor:pointer}
-.legend{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--bg) 92%,transparent);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;line-height:1.5;pointer-events:none}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.mapbox{position:relative;height:clamp(340px,46vw,480px);background:var(--sea);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+@media(max-width:600px){.mapbox{height:min(62vh,420px)}}
+#map{position:absolute;inset:0;font:inherit;background:var(--sea)}
+.zoom{position:absolute;right:10px;top:10px;z-index:1000;font-size:13px;cursor:pointer;box-shadow:0 1px 4px rgb(0 0 0/.2)}
+.legend{position:absolute;left:10px;bottom:10px;z-index:1000;background:color-mix(in srgb,var(--bg) 94%,transparent);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:13px;line-height:1.55;max-width:calc(100% - 20px);box-shadow:0 1px 4px rgb(0 0 0/.15)}
+.legend summary{font-size:13px;padding:2px 0}
+.legend[open] summary{margin-bottom:2px}
+.legend div{display:flex;align-items:center;gap:6px}
+.legend i{flex:none;display:inline-block;width:12px;height:12px;border-radius:50%}
+.legend i.pinl{width:16px;height:16px;background:var(--mag);border:1.5px solid #fff;color:#fff;font:700 10px/13px sans-serif;text-align:center;font-style:normal}
+.legend i.ring{border:2px solid var(--brown);background:color-mix(in srgb,#fff 40%,transparent)}
+.legend i.dash{border:2px dashed var(--brown);background:none}
+.legend i.cross{border-radius:0;background:linear-gradient(var(--ink),var(--ink)) center/100% 2.5px no-repeat,linear-gradient(var(--ink),var(--ink)) center/2.5px 100% no-repeat}
+.pin{background:var(--mag);color:#fff;border:2px solid #fff;border-radius:50%;font:700 13px/20px "BIZ UDPGothic",sans-serif;text-align:center;box-shadow:0 1px 3px rgb(0 0 0/.35);cursor:pointer}
+.ctr{pointer-events:none}
+.ctr b{position:absolute;left:0;top:0;width:22px;height:22px;background:linear-gradient(var(--ink),var(--ink)) center/100% 3px no-repeat,linear-gradient(var(--ink),var(--ink)) center/3px 100% no-repeat}
+.ctr span{position:absolute;left:24px;top:-16px;white-space:nowrap;font:700 13px "BIZ UDPGothic",sans-serif;color:var(--ink);text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 3px var(--bg)}
+.leaflet-container{font:inherit}
+.leaflet-popup-content{font-size:14px;line-height:1.5;margin:10px 14px}
+.leaflet-popup-content .chip{margin-top:6px;font-size:13px;min-height:32px;padding:4px 10px}
+.leaflet-control-attribution{font-size:11px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}
+:root[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
 .sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:16px 0 6px}
 .sum h2{font-size:clamp(22px,3vw,28px);margin:0;line-height:1.2}
 .types{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
@@ -119,7 +136,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
       <label class="f">範囲<select id="radius"><option value="5">5km</option><option value="10">10km</option><option value="15">15km</option><option value="20">20km</option><option value="30">30km</option></select></label>
     </div>
     <label class="f">探す場所の中心<select id="base"></select></label>
-    <p class="small" style="margin:2px 0 12px">地図をタップしても中心を選べます。</p>
+    <p class="small" style="margin:2px 0 12px">地図を押すと、その場所を中心にすることもできます。</p>
     <div class="row" style="margin-bottom:4px">
       <label class="f">住民票のある<span class="punit">県</span><select id="pref"></select></label>
       <label class="f">住民票のある市町村<select id="city"></select></label>
@@ -160,7 +177,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
   </aside>
 
   <main class="main" id="results">
-    <div class="mapbox" id="map" role="img" aria-label="施設の地図"><button class="chip zoom" id="zoom" type="button">全体を見る</button><div class="legend"><div><i style="background:var(--mag)"></i>おすすめ上位10</div><div><i style="background:var(--brown)"></i>ほかの候補</div><div><i style="background:var(--dot)"></i>条件に合わない施設</div></div></div>
+    <div class="mapbox" id="mapwrap"><div id="map" aria-label="施設の地図"></div><button class="chip zoom" id="zoom" type="button">府県の全体を見る</button><details class="legend" id="legend" open><summary>地図の見方</summary><div><i class="pinl">1</i>おすすめ上位10（押すと説明へ）</div><div><i style="background:var(--brown)"></i>ほかの入れる候補</div><div><i class="cross"></i>探す場所の中心</div><div><i class="ring"></i>探す範囲</div><div><i class="dash"></i>範囲の外でも、点を下げて候補に残す所</div></details></div>
     <div class="sum"><h2 id="headline">読み込み中…</h2><span class="small" id="sub"></span></div>
     <div class="pnote" id="prefNotes" hidden></div>
     <div class="types" id="types"></div>
@@ -206,6 +223,8 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
   </main>
 </div>
 
+<link rel="stylesheet" href="leaflet.css">
+<script src="leaflet.js"></script>
 <script src="engine.js"></script>
 <script>
 {
@@ -456,42 +475,82 @@ function run() {
 }
 
 // ---------- map ----------
-let proj = null, wide = false;
-function drawMap(list) {
-  const box = $('map'), W = box.clientWidth, H = box.clientHeight;
-  if (W < 100 || H < 100) return; // 画面に出る前（幅0）のときは描かない
-  const pts = D.facs.filter(f => f.lat != null);
-  const lat0 = 34.5, kx = Math.cos(lat0 * Math.PI / 180), b = U.基準地点;
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  if (wide) pts.forEach(f => { x0 = Math.min(x0, f.lon * kx); x1 = Math.max(x1, f.lon * kx); y0 = Math.min(y0, f.lat); y1 = Math.max(y1, f.lat); });
-  else { const dl = U.範囲km * P.AREA_OUT * 1.1 / 111.2; x0 = b.経度 * kx - dl; x1 = b.経度 * kx + dl; y0 = b.緯度 - dl; y1 = b.緯度 + dl; }
-  const pad = 22, s = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0));
-  const ox = (W - s * (x1 - x0)) / 2, oy = (H - s * (y1 - y0)) / 2;
-  const X = lon => ox + (lon * kx - x0) * s, Y = lat => oy + (y1 - lat) * s;
-  proj = {inv: (px, py) => [y1 - (py - oy) / s, ((px - ox) / s + x0) / kx]};
-  const cand = new Map(list.map((o, k) => [o.f.id, k]));
-  const bx = X(b.経度), by = Y(b.緯度), rpx = U.範囲km / 111.2 * s;
-  let h = `<svg viewBox="0 0 ${W} ${H}" overflow="hidden">`;
-  h += `<circle cx="${bx}" cy="${by}" r="${rpx * P.AREA_OUT}" fill="none" stroke="var(--brown)" stroke-dasharray="4 4" opacity=".6"/>`;
-  h += `<circle cx="${bx}" cy="${by}" r="${rpx}" fill="var(--bg)" fill-opacity=".55" stroke="var(--brown)" stroke-width="1.5"/>`;
-  h += pts.filter(f => !cand.has(f.id)).map(f => `<circle cx="${X(f.lon).toFixed(1)}" cy="${Y(f.lat).toFixed(1)}" r="2" fill="var(--dot)"/>`).join('');
-  h += list.slice(10).map(o => `<circle cx="${X(o.f.lon).toFixed(1)}" cy="${Y(o.f.lat).toFixed(1)}" r="3.2" fill="var(--brown)"/>`).join('');
-  h += list.slice(0, 10).reverse().map(o => { const k = cand.get(o.f.id) + 1, x = X(o.f.lon), y = Y(o.f.lat);
-    return `<g data-k="${k}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="9" fill="var(--mag)" stroke="var(--bg)" stroke-width="1.5"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" style="stroke:none">${k}</text></g>`; }).join('');
-  h += `<path d="M${bx - 8} ${by}h16M${bx} ${by - 8}v16" stroke="var(--ink)" stroke-width="2.5"/><text x="${bx + 10}" y="${by - 10}" font-size="13" font-weight="700" fill="var(--ink)">${esc(b.名称)}</text>`;
-  $('zoom').textContent = wide ? '探す範囲を大きく見る' : '全体を見る';
-  box.querySelector('svg')?.remove();
-  box.insertAdjacentHTML('afterbegin', h + '</svg>');
+// 背景は国土地理院の淡色地図。上位10は重ならないようにずらし、もとの場所へ線を引く
+let lmap = null, lay = null, topLay = null, topData = [], lastView = '', wide = false;
+const colorOf = v => { const t = document.createElement('i'); t.style.color = `var(${v})`; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; };
+function initMap() {
+  lmap = L.map('map', {zoomSnap: 0.5, minZoom: 6, maxZoom: 17, scrollWheelZoom: false});
+  L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {maxZoom: 18, minZoom: 5,
+    attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>'}).addTo(lmap);
+  lmap.attributionControl.setPrefix(false);
+  lay = L.layerGroup().addTo(lmap); topLay = L.layerGroup().addTo(lmap);
+  // マウスのホイールは、地図を一度押してから効くようにする（ページを下へ送るときに地図が拡大しないように）
+  lmap.on('click', () => lmap.scrollWheelZoom.enable());
+  lmap.getContainer().addEventListener('mouseleave', () => lmap.scrollWheelZoom.disable());
+  lmap.on('zoomend', placeTop);
+  lmap.on('click', e => { L.popup().setLatLng(e.latlng).setContent('<button class="chip" type="button" data-center="' + e.latlng.lat.toFixed(5) + ',' + e.latlng.lng.toFixed(5) + '">ここを探す場所の中心にする</button>').openOn(lmap); });
+  if (matchMedia('(max-width:600px)').matches) $('legend').open = false;
 }
-$('map').addEventListener('click', e => {
-  if (e.target.id === 'zoom') { wide = !wide; drawMap(last.out.filter(o => !hidden.has(o.f.g))); return; }
-  const g = e.target.closest('g[data-k]');
-  if (g) { const c = $('c' + g.dataset.k); if (c) { c.scrollIntoView({behavior:'smooth', block:'center'}); c.classList.add('hi'); setTimeout(() => c.classList.remove('hi'), 1600); } return; }
-  if (!proj) return;
-  const r = $('map').getBoundingClientRect(), [lat, lon] = proj.inv(e.clientX - r.left, e.clientY - r.top);
+function goCard(k) { const c = $('c' + k); if (!c) return false; c.scrollIntoView({behavior: 'smooth', block: 'center'}); c.classList.add('hi'); setTimeout(() => c.classList.remove('hi'), 1600); return true; }
+function fitView() {
+  const b = U.基準地点;
+  if (wide) { const p = (META.prefs || []).find(x => x.name === $('spref').value);
+    if (p && p.box) { lmap.fitBounds([[p.box[0], p.box[2]], [p.box[1], p.box[3]]], {padding: [10, 10]}); return; } }
+  lmap.fitBounds(L.latLng(b.緯度, b.経度).toBounds(U.範囲km * 1000 * P.AREA_OUT * 2), {padding: [8, 8]});
+}
+function drawMap(list) {
+  const box = $('map');
+  if (typeof L === 'undefined') { box.textContent = '地図を読み込めませんでした。'; return; }
+  if (box.clientWidth < 100 || box.clientHeight < 100) return; // 画面に出る前（幅0）のときは描かない
+  if (!lmap) initMap();
+  const b = U.基準地点, R = U.範囲km * 1000, brown = colorOf('--brown'), mag = colorOf('--mag'), bg = colorOf('--panel');
+  lay.clearLayers();
+  const rend = L.canvas({padding: .3});   // 円と点を同じ層に描き、円の塗りで点が薄くならないようにする
+  L.circle([b.緯度, b.経度], {renderer: rend, radius: R * P.AREA_OUT, color: brown, weight: 1.5, dashArray: '6 6', fill: false, interactive: false}).addTo(lay);
+  L.circle([b.緯度, b.経度], {renderer: rend, radius: R, color: brown, weight: 2, fillColor: '#fff', fillOpacity: .22, interactive: false}).addTo(lay);
+  list.forEach((o, i) => { if (i < 10 || o.f.lat == null) return; const k = i + 1;
+    L.circleMarker([o.f.lat, o.f.lon], {renderer: rend, radius: 4, weight: 1, color: bg, fillColor: brown, fillOpacity: .8})
+      .bindPopup(`${k}位　${esc(o.f.n)}<br><span class="small">${esc(GSHORT[o.f.g] || '')}　総合${o.total.toFixed(0)}点</span>` + ($('c' + k) ? `<br><button class="chip" type="button" data-card="${k}">説明を見る</button>` : '<br><span class="small">一覧の「もっと見る」で説明が出ます</span>'))
+      .addTo(lay); });
+  L.marker([b.緯度, b.経度], {interactive: false, keyboard: false, zIndexOffset: 5000,
+    icon: L.divIcon({className: 'ctr', iconSize: [22, 22], iconAnchor: [11, 11], html: `<b></b><span>${esc(b.名称)}</span>`})}).addTo(lay);
+  topData = list.slice(0, 10).map((o, i) => ({k: i + 1, f: o.f})).filter(t => t.f.lat != null);
+  const key = [b.緯度, b.経度, U.範囲km, wide, P.AREA_OUT].join();
+  if (key !== lastView) { lastView = key; fitView(); }
+  placeTop(mag);
+  $('zoom').textContent = wide ? '探す範囲に戻る' : '府県の全体を見る';
+}
+function placeTop(mag) {
+  if (!lmap || !topLay) return; if (typeof mag !== 'string') mag = colorOf('--mag');
+  topLay.clearLayers();
+  // 中心の十字と、その右上の名前の上には置かない
+  const c0 = lmap.latLngToLayerPoint([U.基準地点.緯度, U.基準地点.経度]), placed = [c0], D0 = 24;
+  for (let x = 30; x < 30 + 13 * String(U.基準地点.名称).length; x += 14) placed.push(c0.add(L.point(x, -10)));
+  topData.forEach(t => {
+    const ll0 = L.latLng(t.f.lat, t.f.lon), p0 = lmap.latLngToLayerPoint(ll0);
+    const free = q => placed.every(r => r.distanceTo(q) >= D0);
+    let p = p0;
+    if (!free(p)) search: for (const rad of [26, 50, 74, 98]) for (let a = 0; a < 12; a++) {
+      const ang = -Math.PI / 2 + a * Math.PI / 6, q = p0.add(L.point(Math.cos(ang) * rad, Math.sin(ang) * rad));
+      if (free(q)) { p = q; break search; } }
+    placed.push(p);
+    const ll = lmap.layerPointToLatLng(p);
+    if (p !== p0) { L.polyline([ll0, ll], {color: mag, weight: 1.5, interactive: false}).addTo(topLay);
+      L.circleMarker(ll0, {radius: 3.5, color: '#fff', weight: 1, fillColor: mag, fillOpacity: 1, interactive: false}).addTo(topLay); }
+    L.marker(ll, {title: `${t.k}位　${t.f.n}`, zIndexOffset: 1000 - t.k, riseOnHover: true,
+      icon: L.divIcon({className: 'pin', iconSize: [24, 24], iconAnchor: [12, 12], html: String(t.k)})})
+      .on('click', e => { L.DomEvent.stopPropagation(e); if (!goCard(t.k)) lmap.openPopup(`${t.k}位　${esc(t.f.n)}`, ll); }).addTo(topLay);
+  });
+}
+$('zoom').addEventListener('click', () => { wide = !wide; if (last) drawMap(last.out.filter(o => !hidden.has(o.f.g))); });
+$('mapwrap').addEventListener('click', e => {
+  const c = e.target.closest('[data-center]'), d = e.target.closest('[data-card]');
+  if (d) { lmap.closePopup(); goCard(+d.dataset.card); return; }
+  if (!c) return;
+  const [lat, lon] = c.dataset.center.split(',').map(Number); lmap.closePopup(); wide = false;
   pick = {名称:'地図で選んだ地点', 緯度:lat, 経度:lon}; fillBase(); $('base').value = '地図で選んだ地点'; clearPreset(); run();
 });
-const mapRO = new ResizeObserver(() => { if (last) drawMap(last.out.filter(o => !hidden.has(o.f.g))); });
+const mapRO = new ResizeObserver(() => { if (lmap) { lmap.invalidateSize(); placeTop(); } else if (last) drawMap(last.out.filter(o => !hidden.has(o.f.g))); });
 mapRO.observe($('map'));
 
 // ---------- events ----------
