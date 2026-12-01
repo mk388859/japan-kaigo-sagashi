@@ -489,7 +489,7 @@ function initMap() {
   lmap.getContainer().addEventListener('mouseleave', () => lmap.scrollWheelZoom.disable());
   lmap.on('zoomend', placeTop);
   lmap.on('click', e => { L.popup().setLatLng(e.latlng).setContent('<button class="chip" type="button" data-center="' + e.latlng.lat.toFixed(5) + ',' + e.latlng.lng.toFixed(5) + '">ここを探す場所の中心にする</button>').openOn(lmap); });
-  if (matchMedia('(max-width:600px)').matches) $('legend').open = false;
+  if ($('map').clientWidth < 700) $('legend').open = false;   // 地図が小さいときは凡例をたたむ
 }
 function goCard(k) { const c = $('c' + k); if (!c) return false; c.scrollIntoView({behavior: 'smooth', block: 'center'}); c.classList.add('hi'); setTimeout(() => c.classList.remove('hi'), 1600); return true; }
 function fitView() {
