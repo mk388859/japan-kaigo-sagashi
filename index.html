@@ -65,7 +65,7 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:3px;font-family:inheri
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:4px 12px}
 .card.hi{outline:2px solid var(--mag)}
 .rk{font-size:24px;font-weight:700;color:var(--mag);line-height:1.1;font-variant-numeric:tabular-nums}
-.rk.lo{color:var(--brown)}
+.rk.lo{color:var(--brown)}.rk.w3{font-size:17px;padding-top:4px}
 .nm{font-size:18px;font-weight:700;line-height:1.35;margin:0}
 .meta{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 12px}
 .tot{text-align:right}
@@ -88,6 +88,12 @@ dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere}
 .mk{display:inline-block;min-width:1.4em;font-weight:700}
 .note{background:color-mix(in srgb,var(--brown) 10%,transparent);border-radius:6px;padding:6px 10px;font-size:14px;margin-top:8px}
 .more{display:block;margin:8px auto 0;padding:10px 22px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) 13em;gap:8px 12px;margin:0 0 10px}
+input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:40px}
+.vnote{margin:-4px 0 10px}
+.miss{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:12px 16px;margin:0 0 10px;font-size:14px}
+.miss h3{font-size:15px;margin:0 0 6px}.miss ul{margin:0;padding-left:1.2em}.miss li+li{margin-top:6px}.miss .chip{font-size:13px;min-height:32px;padding:3px 10px;margin-left:4px}
+@media(max-width:600px){.tools{grid-template-columns:minmax(0,1fr)}}
 .empty{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:20px;text-align:center;color:var(--mute)}
 .drop{font-size:14px;color:var(--mute);margin:4px 0 0;padding-left:1.2em}
 @media(max-width:600px){.card{grid-template-columns:2em minmax(0,1fr) auto;padding:12px}.bars{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.bar{font-size:12px}.bar .t{flex-direction:column;gap:0}.nm{font-size:16px}.tot b{font-size:24px}dl{grid-template-columns:minmax(0,1fr)}dt{margin-top:4px}}
@@ -141,11 +147,17 @@ dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere}
     <div class="mapbox" id="map" role="img" aria-label="施設の地図"><button class="chip zoom" id="zoom" type="button">全体を見る</button><div class="legend"><div><i style="background:var(--mag)"></i>おすすめ上位10</div><div><i style="background:var(--brown)"></i>ほかの候補</div><div><i style="background:var(--dot)"></i>条件に合わない施設</div></div></div>
     <div class="sum"><h2 id="headline">読み込み中…</h2><span class="small" id="sub"></span></div>
     <div class="types" id="types"></div>
+    <div class="tools">
+      <label class="f">施設名でさがす<input type="search" id="fq" placeholder="施設名の一部（例：さくら）" autocomplete="off" enterkeyhint="search"></label>
+      <label class="f">並べ替え<select id="fsort"><option value="score">おすすめ順（総合点）</option><option value="cost">月額の安い順</option><option value="dist">探す場所から近い順</option></select></label>
+    </div>
+    <p class="small vnote" id="vnote" hidden></p>
+    <div id="miss"></div>
     <div id="list"></div>
     <details id="dropBox"><summary>入れないため外した施設</summary><ul class="drop" id="drops"></ul></details>
     <section class="about" id="about" aria-labelledby="aboutH">
       <h2 id="aboutH">このサイトについて</h2>
-      <p><span id="aboutArea">対象の県</span>の介護施設・高齢者向け住宅（特養、老健、介護医療院、グループホーム、介護付きホーム、住宅型有料老人ホーム、サービス付き高齢者向け住宅）<span id="aboutCount"></span>件から、入力した条件で入れる施設を選び、点数の高い順に並べます。探す範囲が県境をまたぐときは、隣の県の施設も候補に入ります。施設探しの最初の手がかりとしてお使いください。</p>
+      <p><span id="aboutArea">対象の県</span>の介護施設・高齢者向け住宅（特養、老健、介護医療院、グループホーム、介護付きホーム、住宅型有料老人ホーム、サービス付き高齢者向け住宅）<span id="aboutCount"></span>件から、入力した条件で入れる施設を選び、点数の高い順に並べます。一覧は月額の安い順や近い順にも並べ替えられます（点数は変わりません）。探す範囲が県境をまたぐときは、隣の県の施設も候補に入ります。施設探しの最初の手がかりとしてお使いください。</p>
       <h3>並び順の決め方</h3>
       <ul>
         <li>まず、制度上入れない施設を外します（例：特養は原則要介護3以上、グループホームは認知症の診断があり同じ市町に住民票がある方、施設が書いている入居対象に合わない有料老人ホーム）。</li>
@@ -227,7 +239,7 @@ function fillCities() {
 function fillBase() {
   const pref = $('pref').value, p = prefOf(pref);
   const opts = (STATIONS[pref] || []).map(s => [s.名称, s.名称]).concat(p.cities.filter(c => centers[c]).map(c => [c + 'の中心部', short(c, pref) + 'の中心部']));
-  if (pick) opts.unshift(['地図で選んだ地点', '地図で選んだ地点']);
+  if (pick) opts.unshift(['地図で選んだ地点', pick.名称]);
   const cur = $('base').value;
   $('base').innerHTML = opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('');
   if (opts.some(o => o[0] === cur)) $('base').value = cur;
@@ -240,6 +252,26 @@ function basePoint() {
   if (c) return {名称: short(v, $('pref').value), 緯度:c[0], 経度:c[1]};
   const p = prefOf($('pref').value), st = (STATIONS[p.name] || [])[0];
   return st || {名称: p.name + 'の中央', 緯度: (p.box[0] + p.box[1]) / 2, 経度: (p.box[2] + p.box[3]) / 2};
+}
+// 施設名の比べ方：全角・半角、カタカナ・ひらがな、空白と「・」の違いを気にしない
+const normName = t => String(t || '').normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s・]/g, '');
+// 名前に合うのに一覧にない施設（読み込んだ県の分）と、その理由
+function missHtml(q, r, list, b) {
+  const inList = new Set(list.map(o => o.f.id)), inOut = new Set(r.out.map(o => o.f.id));
+  const hits = D.facs.filter(f => !inList.has(f.id) && normName(f.n).includes(q));
+  if (!hits.length) return list.some(o => normName(o.f.n).includes(q)) ? '' :
+    `<div class="miss">「${esc($('fq').value.trim())}」を名前に含む施設は見つかりませんでした。名前の一部だけ（例：「さくら」）で試すか、ほかの県の施設なら、探す場所をその県に変えてください。</div>`;
+  const items = hits.slice(0, 8).map(f => {
+    let why, go = false;
+    if (inOut.has(f.id)) why = '施設の種類のボタンで表示を外しています';
+    else {
+      const k = Object.keys(RE.recommend([f], U, D.meta, P).dropped)[0] || '条件に合わない';
+      if (k === '希望の範囲の外' && f.lat != null) { why = `探す場所から約${Math.round(RE.km(b.緯度, b.経度, f.lat, f.lon))}kmで、探す範囲の外です`; go = true; }
+      else why = k;
+    }
+    return `<li><b>${esc(f.n)}</b>（${esc(f.t)}・${esc(f.c + (f.w || ''))}）：${esc(why)}${go ? `<button class="chip" type="button" data-go="${esc(f.id)}">この施設の場所を中心に探す</button>` : ''}</li>`;
+  }).join('');
+  return `<div class="miss"><h3>名前に合うが、いまの一覧にない施設</h3><ul>${items}</ul>${hits.length > 8 ? `<p class="small" style="margin:6px 0 0">ほかに${hits.length - 8}件あります。名前をもう少しくわしく入れてください。</p>` : ''}</div>`;
 }
 function readForm() {
   const b = parseFloat($('budget').value);
@@ -273,7 +305,7 @@ function card(o, n) {
   const cost = i ? `月 <b>${RE.yen(i['合計'])}円</b>${i['合計_最高'] > i['合計'] ? '〜' + RE.yen(i['合計_最高']) + '円' : ''}<span class="small">（住まいと食事 ${RE.yen(i['住まいと食事'])}円＋介護保険 ${RE.yen(i['自己負担'])}円、${esc(i['部屋'])}）</span>` : '<span class="small">月額は公表されていません</span>';
   const link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : '';
   const notes = o.notes.length ? `<div class="note">${o.notes.map(esc).join('<br>')}</div>` : '';
-  return `<article class="card" id="c${n}"><div class="rk${n > 10 ? ' lo' : ''}">${n}</div>
+  return `<article class="card" id="c${n}"><div class="rk${n > 10 ? ' lo' : ''}${n > 99 ? ' w3' : ''}">${n}</div>
   <div><h3 class="nm">${esc(f.n)}</h3><div class="meta"><span>${esc(f.t)}</span><span>${esc(f.c)}</span><span>${o.d.toFixed(1)}km</span>${f.cap ? `<span>定員${esc(f.cap)}人</span>` : ''}</div></div>
   <div class="tot"><b>${o.total.toFixed(0)}</b><span>総合点</span></div>
   <div class="money">${cost}</div>
@@ -324,9 +356,21 @@ function run() {
   const b = U.基準地点;
   $('headline').textContent = list.length ? `入れる候補 ${list.length}件` : '条件に合う施設がありません';
   $('sub').textContent = `${b.名称}から${U.範囲km}km・${U.要介護度}${U.月の予算 ? '・予算 月' + RE.yen(U.月の予算) + '円' : ''}`;
-  $('list').innerHTML = list.length ? list.slice(0, shown).map((o, k) => card(o, k + 1)).join('') +
-    (list.length > shown ? `<button class="chip more" id="more">次の20件を見る（残り${list.length - shown}件）</button>` : '')
-    : `<div class="empty">範囲を広げるか、施設の種類や条件を見直してください。外した理由は下にあります。</div>`;
+  // 番号はいつもおすすめの順位。名前でしぼる・並べ替えるのは表示だけで、点数と順位は変えない
+  const rank = new Map(list.map((o, k) => [o, k + 1])), q = normName($('fq').value), sk = $('fsort').value;
+  const view = q ? list.filter(o => normName(o.f.n).includes(q)) : list.slice();
+  if (sk === 'cost') view.sort((a, c) => (!a.info - !c.info) || (a.info && c.info ? a.info['合計'] - c.info['合計'] : 0) || rank.get(a) - rank.get(c));
+  if (sk === 'dist') view.sort((a, c) => (a.d - c.d) || rank.get(a) - rank.get(c));
+  const vn = [];
+  if (q) vn.push(`「${$('fq').value.trim()}」を名前に含む候補：${view.length}件`);
+  if (sk === 'cost') vn.push('月額の安い順に並べています（月額は入力した条件での目安）。月額が公表されていない施設は最後です。');
+  if (sk === 'dist') vn.push(`${b.名称}から近い順に並べています。`);
+  if (vn.length && view.length) vn.push('左の番号はおすすめの順位です。');
+  $('vnote').hidden = !vn.length; $('vnote').textContent = vn.join('　');
+  $('miss').innerHTML = q ? missHtml(q, r, list, b) : '';
+  $('list').innerHTML = view.length ? view.slice(0, shown).map(o => card(o, rank.get(o))).join('') +
+    (view.length > shown ? `<button class="chip more" id="more">次の20件を見る（残り${view.length - shown}件）</button>` : '')
+    : list.length ? '' : `<div class="empty">範囲を広げるか、施設の種類や条件を見直してください。外した理由は下にあります。</div>`;
   const dr = Object.entries(r.dropped).sort((a, b) => b[1] - a[1]);
   $('drops').innerHTML = dr.map(([k, v]) => `<li>${esc(k)}：${v}件</li>`).join('');
   drawMap(list);
@@ -381,6 +425,10 @@ $('presets').addEventListener('click', e => { const b = e.target.closest('[data-
 $('weights').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; U.重視[b.parentNode.dataset.c] = +b.dataset.v; syncWeights(); clearPreset(); run(); });
 $('types').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; const g = b.dataset.g; hidden.has(g) ? hidden.delete(g) : hidden.add(g); b.setAttribute('aria-pressed', String(!hidden.has(g))); shown = 20; run(); });
 $('list').addEventListener('click', e => { if (e.target.id === 'more') { shown += 20; run(); } });
+$('fq').addEventListener('input', () => { shown = 20; run(); });
+$('fsort').addEventListener('change', () => { shown = 20; run(); });
+$('miss').addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (!g) return; const f = D.facs.find(x => x.id === g.dataset.go); if (!f) return;
+  pick = {名称: f.n + 'の場所', 緯度: f.lat, 経度: f.lon}; fillBase(); $('base').value = '地図で選んだ地点'; clearPreset(); shown = 20; run(); });
 $('reset').addEventListener('click', () => { P = Object.assign({}, RE.DEF); $('sepq').checked = false; syncTune(); run(); });
 
 if (/tune/.test(location.hash + location.search)) $('tuneBox').hidden = false;
