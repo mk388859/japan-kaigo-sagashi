@@ -73,12 +73,15 @@ var RE = (function () {
     var copay = function (base) { return Math.round(Math.min(base * ratio, cap)); };
     if (g === '特養' || g === '老健' || g === '介護医療院') {
       if (f.fd == null || !cps) return [[], ['食費・居住費が公表されていない']];
+      // 個室を希望する方には多床室の額を出さない。ユニット型個室的多床室も、ほかに個室の額がある施設では出さない（この種類しかない施設はその額を出す）
+      var hasPrivate = f.fee['ユニット型個室'] != null || f.fee['従来型個室'] != null;
       f.rooms.forEach(function (rm, k) {
         var room = rm[0];
-        if (u['個室希望'] && room === '多床室') return;
+        if (u['個室希望'] && (room.indexOf('多床室') === 0 || (room.indexOf('ユニット型個室的多床室') === 0 && hasPrivate))) return;
         var house = rm[1];
         if (stage !== '第4段階') {
           var kind = g === '特養' ? '特養' : '老健・介護医療院', fee = f.fee[room];
+          if (fee == null) return;      // 「（高い部屋）」: 減額のある段階では負担限度額で頭打ちになり、ふつうの部屋と同じ額になるので出さない
           var key = room !== '多床室' ? room + '|' + kind : room + '|' + kind + '|' + ((kind !== '特養' && fee >= 600) ? '徴収する' : '徴収しない');
           var fd = Math.min(f.fd, M.kijun['食費'][stage]), fe = Math.min(fee, M.kijun[key][stage]);
           house = Math.floor((fd + fe) * 30);
