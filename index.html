@@ -72,6 +72,12 @@ summary{cursor:pointer;font-weight:700;font-size:15px}
 .leaflet-container{font:inherit}
 .leaflet-popup-content{font-size:14px;line-height:1.5;margin:10px 14px}
 .leaflet-popup-content .chip{margin-top:6px;font-size:13px;min-height:32px;padding:4px 10px}
+/* popup theme v2 */
+.leaflet-container .leaflet-popup-content-wrapper,.leaflet-container .leaflet-popup-tip{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.leaflet-popup-content .chip{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.leaflet-popup-content .chip:hover,.leaflet-popup-content .chip:focus-visible{background:var(--brown);border-color:var(--brown);color:var(--bg)}
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button{color:var(--mute)}
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button:hover{color:var(--ink)}
 .leaflet-control-attribution{font-size:11px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}
 :root[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
