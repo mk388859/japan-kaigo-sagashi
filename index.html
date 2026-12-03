@@ -118,6 +118,20 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
 .empty{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:20px;text-align:center;color:var(--mute)}
 .drop{font-size:14px;color:var(--mute);margin:4px 0 0;padding-left:1.2em}
 @media(max-width:600px){.card{grid-template-columns:2em minmax(0,1fr) auto;padding:12px}.bars{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.bar{font-size:12px}.bar .t{flex-direction:column;gap:0}.nm{font-size:16px}.tot b{font-size:24px}dl{grid-template-columns:minmax(0,1fr)}dt{margin-top:4px}}
+/* reviews v1 */
+.rv{grid-column:2/4;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:14px}
+.rv summary{cursor:pointer;font-weight:700}
+.rv summary .small{font-weight:400}
+.rv table{border-collapse:collapse;width:100%;margin:6px 0}
+.rv td{padding:3px 0;vertical-align:middle}
+.rv td:first-child{width:10em;color:var(--mute)}
+.rv td.v{width:3.2em;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;padding-right:8px}
+.rv .tr{height:8px;background:var(--na);border-radius:4px;overflow:hidden}
+.rv .tr i{display:block;height:100%;background:var(--mag);border-radius:4px}
+.rv .few{color:var(--mute);font-weight:400}
+.rv ul{margin:4px 0;padding-left:1.2em}
+.rv .reply{background:color-mix(in srgb,var(--sea) 40%,transparent);border-radius:6px;padding:6px 10px;margin-top:6px}
+.rv .ask{margin:0;color:var(--mute)}
 </style>
 
 </head>
@@ -218,6 +232,10 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
         <li>食費・居住費の基準額と負担限度額、介護報酬の単位数・加算率：厚生労働省の公表資料（令和8年度）。</li>
         <li>サービス付き高齢者向け住宅の詳しい登録情報は、各住宅の「サ高住の登録情報」から国土交通省の<a href="https://www.satsuki-jutaku.mlit.go.jp/" target="_blank" rel="noopener">サービス付き高齢者向け住宅情報提供システム</a>でご覧ください。</li>
       </ul>
+      <h3 id="reviews">専門職の評価について</h3>
+      <p>ケアマネジャー、病院の相談員、地域包括支援センターの職員など、仕事で施設に関わった方から、フォームで評価を受け付けています。運営者がすべての回答に目を通し、所属する事業所を確かめたうえで、同じ施設に3件以上集まったときだけ、項目ごとの平均と数えた結果を載せます。一人ひとりの回答や自由記述はそのまま載せません。関わった時期が3年より前の回答は集計しません。</p>
+      <p>人の名前など個人が分かること、確かめられない断定、伝え聞いた話、施設の関係者による回答は載せません。評価はおすすめの点数や順位には使っていません。</p>
+      <p>施設の方からの訂正・削除のお申し出や、「施設からのひとこと」の掲載のご希望は、下の連絡先までお知らせください。お申し出を受けた施設の評価は、内容を確かめるあいだ表示を止めます。</p>
       <h3>運営者・お問い合わせ</h3>
       <p id="contact">運営：Masashi Kadoya<br>情報の誤りのお知らせ・お問い合わせ：<a href="mailto:mkadoya1918@gmail.com">mkadoya1918@gmail.com</a></p>
     </section>
@@ -434,6 +452,33 @@ function vacancy(f) {
     long: `${n > 0 ? `あと${n}人` : 'なし'}（定員${v[0]}人、入居${v[1]}人。${when}${v[4] ? '。定員は居室数などからの推計' : ''}）。いまの空きとは違うことがあります。入れるかどうかは施設にお確かめください`,
     same: v[3] === 'k' };
 }
+/* reviews v1 */
+// 専門職の評価（reviews.json）。運営者が目を通した回答だけを集計したもの。点数と順位には使わない
+let REV = null;
+const REVP = fetch('reviews.json').then(r => r.ok ? r.json() : null).catch(() => null);
+function revForm(f) {
+  if (!REV || !REV.form) return '';
+  const u = REV.form.replace('{id}', encodeURIComponent(f.id)).replace('{name}', encodeURIComponent(f.n));
+  return `<a href="${esc(u)}" target="_blank" rel="noopener">この施設の評価を書く（専門職の方）</a>`;
+}
+function revHtml(f) {
+  if (!REV) return '';
+  const r = (REV.facs || {})[f.id], min = REV.min || 3, form = revForm(f);
+  if (!r || r.n < min) return form ? `<div class="rv"><p class="ask">ケアマネジャーなど専門職の評価はまだありません。${form}</p></div>` : '';
+  const yr = r.y[0] === r.y[1] ? r.y[0] + '年' : r.y[0] + '〜' + r.y[1] + '年';
+  const rows = REV.items.map((it, k) => {
+    const a = r.avg[k], c = r.cnt[k];
+    if (a == null || c < min) return `<tr><td>${esc(it)}</td><td class="v few">－</td><td class="few">回答が少ない</td></tr>`;
+    return `<tr><td>${esc(it)}</td><td class="v">${a.toFixed(1)}</td><td><div class="tr"><i style="width:${a / 5 * 100}%"></i></div></td></tr>`;
+  }).join('');
+  const facts = (r.facts || []).map(t => `<li>${esc(t)}</li>`).join('');
+  const fit = (r.fit || []).length ? `<li>向いていると思う方（半数以上が選んだもの）：${r.fit.map(esc).join('、')}</li>` : '';
+  return `<details class="rv"><summary>ケアマネジャーなど専門職の評価 <span class="small">${r.n}件・${yr}</span></summary>
+  <table>${rows}</table><p class="small" style="margin:0">5段階（5がとてもよい）の平均。「わからない」は除いています。</p>
+  ${facts || fit ? `<ul>${facts}${fit}</ul>` : ''}
+  ${r.reply ? `<div class="reply"><b>施設からのひとこと</b><br>${esc(r.reply)}</div>` : ''}
+  <p class="small">仕事でこの施設に関わった方の感じ方を、運営者が目を通したうえで集計したものです。施設の質を保証するものではありません。おすすめの点数や順位には使っていません。<a href="#reviews">評価について</a>${form ? '　' + form : ''}</p></details>`;
+}
 function card(o, n) {
   const f = o.f, i = o.info, oy = oldYears(f), vc = vacancy(f);
   const cost = (i ? `月 <b>${RE.yen(i['合計'])}円</b>${i['合計_最高'] > i['合計'] ? '〜' + RE.yen(i['合計_最高']) + '円' : ''}<span class="small">（住まいと食事 ${RE.yen(i['住まいと食事'])}円＋介護保険 ${RE.yen(i['自己負担'])}円、${esc(i['部屋'])}）</span>` : '<span class="small">月額は公表されていません</span>')
@@ -451,7 +496,7 @@ function card(o, n) {
   <dt>住所</dt><dd>${esc(f.a)}</dd>${f.tel ? `<dt>電話</dt><dd>${esc(f.tel)}</dd>` : ''}${vc ? `<dt>空きの目安</dt><dd>${esc(vc.long)}</dd>` : ''}${f.wait ? `<dt>待機者</dt><dd>${esc(f.wait)}人${vc && vc.same ? '（空きの目安と同じ時点）' : ''}</dd>` : ''}
   ${f.cn ? `<dt>費用の注意</dt><dd>${esc(f.cn)}</dd>` : ''}
   <dt>くわしく</dt><dd>${[link(f.hp, '施設のサイト'), link(f.pub, '公表システムのページ'), link(f.sj, 'サ高住の登録情報（国土交通省）')].filter(Boolean).join('　') || '－'}</dd>${f.pd ? `<dt>公表日</dt><dd>${esc(f.pd.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日'))}${oy ? `（${oy}年以上前の情報です。料金や職員の体制などが変わっていることがあります。施設にお確かめください）` : ''}</dd>` : ''}
-  <dt>データ</dt><dd>5条件のうち ${o.sure} つは公表データで確かめられた点です</dd></dl>${notes}</details></article>`;
+  <dt>データ</dt><dd>5条件のうち ${o.sure} つは公表データで確かめられた点です</dd></dl>${notes}</details>${revHtml(f)}</article>`;
 }
 // 県ごとの断り書き（例：住宅型有料老人ホームが公表システムに載っていない県）。prefs.json の note から
 const noteHtml = n => esc(n.text) + ((n.links || []).length ? '参考：' + n.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('、') : '');
@@ -654,6 +699,7 @@ fetch('prefs.json').then(r => r.json()).then(m => {
   const first = m.prefs.find(p => p.slug === q) || m.prefs.find(p => p.name === '三重県') || m.prefs[0];
   $('spref').value = first.name;
   syncTune(); renderPresets(); applyPreset(PRESETS[0]); $('presets').firstChild.setAttribute('aria-pressed', 'true'); run();
+  REVP.then(d => { if (d && d.facs) { REV = d; run(); } });
 }).catch(() => { $('headline').textContent = '施設データを読み込めませんでした'; });
 }
 </script>
