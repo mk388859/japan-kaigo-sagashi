@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="17府県の介護施設・高齢者向け住宅19,689件から、地域・費用・介護度・医療・介護の質の5つで、入れる施設を点数順に並べます。">
-<title>介護施設さがし（17府県）</title>
+<meta name="description" content="18都府県の介護施設・高齢者向け住宅22,519件から、地域・費用・介護度・医療・介護の質の5つで、入れる施設を点数順に並べます。">
+<title>介護施設さがし（18都府県）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -570,8 +570,9 @@ const noteHtml = n => esc(n.text) + ((n.links || []).length ? '参考：' + n.li
 // 探す場所の県と、探す範囲（範囲の1.5倍まで）にかかる県のデータを読み込む
 function neededPrefs() {
   const b = basePoint(), dl = $('radius').value * P.AREA_OUT * 1.05 / 111.2, dk = dl / Math.cos(b.緯度 * Math.PI / 180);
-  return META.prefs.filter(p => p.name === $('spref').value ||
-    (b.緯度 + dl >= p.box[0] && b.緯度 - dl <= p.box[1] && b.経度 + dk >= p.box[2] && b.経度 - dk <= p.box[3])).map(p => p.slug);
+  // box は県の主な部分、boxes は遠く離れた島など（例：東京都の伊豆諸島・小笠原）
+  const hit = x => b.緯度 + dl >= x[0] && b.緯度 - dl <= x[1] && b.経度 + dk >= x[2] && b.経度 - dk <= x[3];
+  return META.prefs.filter(p => p.name === $('spref').value || hit(p.box) || (p.boxes || []).some(hit)).map(p => p.slug);
 }
 function loadPrefs(slugs) {
   const todo = slugs.filter(s => !loaded[s]);
@@ -682,7 +683,7 @@ function drawMap(list) {
   const key = [b.緯度, b.経度, U.範囲km, wide, P.AREA_OUT].join();
   if (key !== lastView) { lastView = key; fitView(); }
   placeTop(mag);
-  $('zoom').textContent = wide ? '探す範囲に戻る' : '府県の全体を見る';
+  $('zoom').textContent = wide ? '探す範囲に戻る' : UNIT + 'の全体を見る';
 }
 function placeTop(mag) {
   if (!lmap || !topLay) return; if (typeof mag !== 'string') mag = colorOf('--mag');
