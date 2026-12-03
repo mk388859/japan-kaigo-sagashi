@@ -138,6 +138,15 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
 .ex{font-size:14px}.ex summary{font-size:14px;font-weight:400;color:var(--mag)}.ex .presets{margin:8px 0 0}
 .pv{position:fixed;right:10px;bottom:10px;z-index:3000;background:var(--panel);border:2px solid var(--mag);border-radius:8px;padding:8px 12px;font-size:13px;box-shadow:0 2px 8px rgb(0 0 0/.25);max-width:calc(100vw - 20px)}
 .pv a{margin-right:8px}.pv a[aria-current]{font-weight:700;color:var(--ink);text-decoration:none}
+/* station search */
+.stq{position:relative;margin:6px 0 4px}
+.stq input{width:100%;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:40px}
+.sthits{list-style:none;margin:4px 0 0;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);max-height:320px;overflow:auto}
+.sthits li+li{border-top:1px solid var(--line)}
+.sthits button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 10px;cursor:pointer;font-size:15px;line-height:1.4}
+.sthits button:hover,.sthits button:focus{background:color-mix(in srgb,var(--brown) 12%,transparent)}
+.sthits .small{display:block}
+.sthits .off{color:var(--mute)}
 /* reviews v1 */
 .rv{grid-column:2/4;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:14px}
 .rv summary{cursor:pointer;font-weight:700}
@@ -169,6 +178,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
       <label class="f">範囲<select id="radius"><option value="5">5km</option><option value="10">10km</option><option value="15">15km</option><option value="20">20km</option><option value="30">30km</option></select></label>
     </div>
     <label class="f">探す場所の中心<select id="base"></select></label>
+    <div class="stq"><label class="f" for="stq">駅名で探す</label><input type="search" id="stq" placeholder="漢字の駅名（例：津、名古屋）" autocomplete="off" enterkeyhint="search" aria-controls="sthits"><ul class="sthits" id="sthits" hidden></ul></div>
     <button class="chip pickbtn" id="pickMap" type="button" aria-pressed="false">地図で場所を選ぶ</button>
     <p class="small" style="margin:0 0 12px">一覧にない場所は、地図を押してそこを中心にできます。</p>
     <div class="row" style="margin-bottom:4px">
@@ -258,6 +268,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
         <li>厚生労働省「<a href="https://www.kaigokensaku.mhlw.go.jp/" target="_blank" rel="noopener">介護サービス情報公表システム</a>」<span id="srcPrefs">各県</span>の事業所の詳細・運営状況、有料老人ホームとサービス付き高齢者向け住宅の一覧（<span id="srcDates">2026年11月30日</span>取得）。このサイトでは、公表された情報をもとに独自に計算・加工しています。</li>
         <li>施設の一覧（三重県以外）、市区町村の一覧、位置の誤りを補うための事業所の位置：厚生労働省「介護サービス情報公表システム」から抽出したデータ（<a href="https://www.mhlw.go.jp/stf/kaigo-kouhyou_opendata.html" target="_blank" rel="noopener">オープンデータ</a>、令和8年7月9日版、CC BY 4.0）を加工して作成。</li>
         <li>食費・居住費の基準額と負担限度額、介護報酬の単位数・加算率：厚生労働省の公表資料（令和8年度）。</li>
+        <li>「駅名で探す」の駅の名前・路線・位置：国土交通省「<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html" target="_blank" rel="noopener">国土数値情報（鉄道データ）</a>」令和7年度版（CC BY 4.0）を加工して作成。駅の市区町村は、近くの介護事業所の所在地から推定したものです。</li>
         <li>サービス付き高齢者向け住宅の詳しい登録情報は、各住宅の「サ高住の登録情報」から国土交通省の<a href="https://www.satsuki-jutaku.mlit.go.jp/" target="_blank" rel="noopener">サービス付き高齢者向け住宅情報提供システム</a>でご覧ください。</li>
       </ul>
       <h3 id="reviews">専門職の評価について</h3>
@@ -701,6 +712,40 @@ $('mapwrap').addEventListener('click', e => {
   const [lat, lon] = c.dataset.center.split(',').map(Number); centerAt(lat, lon);
 });
 let pickMode = false;
+// ---------- 駅名で探す（stations.json：[駅名, 緯度, 経度, 都道府県, 市区町村, 路線]。最初に欄を使うときに読み込む） ----------
+let STN = null, STNP = null;
+const loadStations = () => STNP || (STNP = fetch('stations.json').then(r => r.json()).then(d => STN = d).catch(() => { STNP = null; }));
+function stationHits(q) {
+  const k = normName(q).replace(/駅$/, ''); if (!k || !STN) return [];
+  const here = $('spref').value, ok = new Set(META.prefs.map(p => p.name));
+  return STN.map(s => { const n = normName(s[0]), r = n === k ? 0 : n.startsWith(k) ? 1 : n.includes(k) ? 2 : 9;
+    return [r * 4 + (s[3] === here ? 0 : ok.has(s[3]) ? 1 : 2), n.length, s]; }).filter(x => x[0] < 36)
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 12).map(x => x[2]);
+}
+function showStations() {
+  const q = $('stq').value.trim(), ul = $('sthits');
+  if (!q) { ul.hidden = true; ul.innerHTML = ''; return; }
+  if (!STN) { ul.hidden = false; ul.innerHTML = '<li><span class="small" style="padding:8px 10px;display:block">駅の一覧を読み込み中…</span></li>'; loadStations().then(() => { if ($('stq').value.trim() === q) showStations(); }); return; }
+  const ok = new Set(META.prefs.map(p => p.name)), hits = stationHits(q);
+  ul.hidden = false;
+  ul.innerHTML = hits.length ? hits.map((s, i) => `<li><button type="button" data-st="${i}"${ok.has(s[3]) ? '' : ' class="off"'}>${esc(s[0])}駅<span class="small">${esc(s[5])}／${esc(s[3] + s[4])}${ok.has(s[3]) ? '' : '（この' + UNIT + 'はまだ載せていません）'}</span></button></li>`).join('')
+    : `<li><span class="small" style="padding:8px 10px;display:block">「${esc(q)}」に合う駅は見つかりませんでした。漢字の駅名で入れてください。</span></li>`;
+  ul._hits = hits;
+}
+function centerAtStation(s) {
+  if (!META.prefs.some(p => p.name === s[3])) return;
+  $('sthits').hidden = true; $('stq').value = '';
+  if ($('spref').value !== s[3]) { $('spref').value = s[3]; renderPresets(); }
+  if (lmap) lmap.closePopup(); wide = false; setPickMode(false);
+  pick = {名称: s[0] + '駅の付近', 緯度: s[1], 経度: s[2]}; fillBase(); $('base').value = '地図で選んだ地点';
+  if (!homeTouched) { $('pref').value = s[3]; fillCities(); const c = s[3] + s[4], p = prefOf(s[3]);
+    const m = p.cities.find(x => x === c) || p.cities.find(x => c.startsWith(x)); if (m) $('city').value = m; }
+  clearPreset(); shown = 20; run();
+}
+$('stq').addEventListener('focus', loadStations);
+$('stq').addEventListener('input', e => { e.stopPropagation(); showStations(); });
+$('stq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const h = $('sthits')._hits || []; const f = h.find(s => META.prefs.some(p => p.name === s[3])); if (f) centerAtStation(f); } if (e.key === 'Escape') $('sthits').hidden = true; });
+$('sthits').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) centerAtStation($('sthits')._hits[+b.dataset.st]); });
 function setPickMode(on) {
   pickMode = on; $('pickMap').setAttribute('aria-pressed', String(on)); $('mapwrap').classList.toggle('picking', on);
   $('maphint').classList.toggle('on', on); $('maphint').textContent = on ? '探したい場所を地図で押してください' : '地図を押すと、そこを中心に探せます';
