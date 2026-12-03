@@ -118,6 +118,35 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
 .empty{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:20px;text-align:center;color:var(--mute)}
 .drop{font-size:14px;color:var(--mute);margin:4px 0 0;padding-left:1.2em}
 @media(max-width:600px){.card{grid-template-columns:2em minmax(0,1fr) auto;padding:12px}.bars{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.bar{font-size:12px}.bar .t{flex-direction:column;gap:0}.nm{font-size:16px}.tot b{font-size:24px}dl{grid-template-columns:minmax(0,1fr)}dt{margin-top:4px}}
+/* search form v2 */
+[hidden]{display:none!important}
+.wchips{display:flex;flex-wrap:wrap;gap:6px}
+.wchip{display:inline-flex;align-items:center;gap:6px}
+.wchip .wx{font-size:12px}
+.wchip[data-w="2"]{background:var(--brown);border-color:var(--brown);color:#fff}
+.wchip[data-w="3"]{background:var(--mag);border-color:var(--mag);color:#fff}
+.wrows .wrow+.wrow{margin-top:8px}.wrows .small{margin-bottom:3px}
+.wrow .wchip[aria-pressed=true]{background:var(--brown);border-color:var(--brown);color:#fff}
+.wrow+.wrow .wchip[aria-pressed=true]{background:var(--mag);border-color:var(--mag)}
+.wnow{margin:6px 0 0;font-size:14px}
+.pickbtn{margin:6px 0 4px}
+.maphint{position:absolute;right:10px;bottom:26px;z-index:1000;max-width:min(60%,22em);background:color-mix(in srgb,var(--bg) 94%,transparent);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:13px;box-shadow:0 1px 4px rgb(0 0 0/.15);pointer-events:none}
+.maphint.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.mapbox.picking .leaflet-container{cursor:crosshair}
+.tlab{font-size:13px;color:var(--mute);margin:8px 0 -2px}
+.side .types{margin:2px 0 4px}
+.ex{font-size:14px}.ex summary{font-size:14px;font-weight:400;color:var(--mag)}.ex .presets{margin:8px 0 0}
+.pv{position:fixed;right:10px;bottom:10px;z-index:3000;background:var(--panel);border:2px solid var(--mag);border-radius:8px;padding:8px 12px;font-size:13px;box-shadow:0 2px 8px rgb(0 0 0/.25);max-width:calc(100vw - 20px)}
+.pv a{margin-right:8px}.pv a[aria-current]{font-weight:700;color:var(--ink);text-decoration:none}
+/* station search */
+.stq{position:relative;margin:6px 0 4px}
+.stq input{width:100%;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:40px}
+.sthits{list-style:none;margin:4px 0 0;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);max-height:320px;overflow:auto}
+.sthits li+li{border-top:1px solid var(--line)}
+.sthits button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 10px;cursor:pointer;font-size:15px;line-height:1.4}
+.sthits button:hover,.sthits button:focus{background:color-mix(in srgb,var(--brown) 12%,transparent)}
+.sthits .small{display:block}
+.sthits .off{color:var(--mute)}
 /* reviews v1 */
 .rv{grid-column:2/4;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:14px}
 .rv summary{cursor:pointer;font-weight:700}
@@ -144,14 +173,14 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
 
 <div class="wrap">
   <aside class="side" aria-label="条件">
-    <div class="lab">例から始める</div>
-    <div class="presets" id="presets"></div>
     <div class="row">
       <label class="f">探す場所の<span class="punit">県</span><select id="spref"></select></label>
       <label class="f">範囲<select id="radius"><option value="5">5km</option><option value="10">10km</option><option value="15">15km</option><option value="20">20km</option><option value="30">30km</option></select></label>
     </div>
     <label class="f">探す場所の中心<select id="base"></select></label>
-    <p class="small" style="margin:2px 0 12px">地図を押すと、その場所を中心にすることもできます。</p>
+    <div class="stq"><label class="f" for="stq">駅名で探す</label><input type="search" id="stq" placeholder="漢字の駅名（例：津、名古屋）" autocomplete="off" enterkeyhint="search" aria-controls="sthits"><ul class="sthits" id="sthits" hidden></ul></div>
+    <button class="chip pickbtn" id="pickMap" type="button" aria-pressed="false">地図で場所を選ぶ</button>
+    <p class="small" style="margin:0 0 12px">一覧にない場所は、地図を押してそこを中心にできます。</p>
     <div class="row" style="margin-bottom:4px">
       <label class="f">住民票のある<span class="punit">県</span><select id="pref"></select></label>
       <label class="f">住民票のある市町村<select id="city"></select></label>
@@ -161,16 +190,20 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
       <label class="f">要介護度<select id="level"></select></label>
     </div>
     <div class="row">
-      <label class="f">月の予算（万円）<input id="budget" type="number" min="0" step="1" inputmode="numeric" placeholder="なし"></label>
+      <label class="f">月の予算（上限）<select id="budgetSel"></select></label>
       <label class="f">自己負担の割合<select id="ratio"><option value="1">1割</option><option value="2">2割</option><option value="3">3割</option></select></label>
     </div>
+    <label class="f" id="budgetOther" hidden style="margin:-4px 0 12px">上限の金額（万円）<input id="budget" type="number" min="0" step="0.5" inputmode="decimal" placeholder="例：14.5"></label>
+    <p class="small" style="margin:-6px 0 12px">月額の目安（住まい・食事と介護保険の自己負担）が上限の8割までなら費用は満点、上限を少し超える施設も点を下げて残します。</p>
     <div class="row">
       <label class="f">食費・居住費の負担段階<select id="stage"><option>第4段階</option><option>第3段階②</option><option>第3段階①</option><option>第2段階</option><option>第1段階</option></select></label>
       <div class="checks" style="align-self:end"><label><input type="checkbox" id="dementia">認知症の診断あり</label><label><input type="checkbox" id="private">個室を希望する</label></div>
     </div>
     <p class="small" style="margin:-6px 0 12px">「個室を希望する」にすると、相部屋（多床室）しかない施設を外し、費用は個室の料金で計算します。</p>
     <fieldset><legend>必要な医療</legend><div class="checks" id="needs"></div></fieldset>
-    <fieldset><legend>何を重視しますか</legend><div id="weights"></div>
+    <fieldset><legend>施設の種類</legend><div class="types" id="types2"></div>
+      <p class="small" style="margin:2px 0 0">押して色が消えた種類は、一覧と地図に出しません（点数は変わりません）。結果の上にも同じボタンがあります。</p></fieldset>
+    <fieldset><legend id="wlegend">何を重視しますか</legend><p class="small" id="whelp" style="margin:0 0 6px"></p><div id="weights"></div><p class="wnow" id="wnow"></p>
       <p class="small" id="wnote" style="margin:8px 0 4px">5つの項目それぞれに0〜100点を付け、その平均を総合点にして並べます。「重視」にした項目は2倍、「とても重視」は3倍に数えるので、その項目の点が高い施設が上に来やすくなります。施設を外したり、決まった点に届かない施設を除いたりするものではありません。</p>
       <details class="small"><summary>それぞれの点の付け方</summary><ul style="margin:6px 0 0;padding-left:1.2em">
         <li><b>地域</b>：探す場所の中心で100点、範囲の端で50点。範囲の1.5倍の距離までは候補に残し、遠いほど0点に近づきます。</li>
@@ -181,6 +214,10 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
         <li>情報が公表されていない項目は50点として数えます。</li>
       </ul></details>
     </fieldset>
+    <details class="ex" id="exBox"><summary>入力例を見る（ご家族・ケアマネ・ご本人）</summary>
+      <p class="small" style="margin:6px 0 0">押すと、その例の条件が上の欄に入ります。</p>
+      <div class="presets" id="presets"></div>
+    </details>
     <details id="tuneBox" hidden>
       <summary>決め方の数字を変える（試作用）</summary>
       <p class="small">点の付け方の区切りをその場で変えて、順位がどう動くかを見られます。</p>
@@ -192,9 +229,10 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
   </aside>
 
   <main class="main" id="results">
-    <div class="mapbox" id="mapwrap"><div id="map" aria-label="施設の地図"></div><button class="chip zoom" id="zoom" type="button">府県の全体を見る</button><details class="legend" id="legend" open><summary>地図の見方</summary><div><i class="pinl">1</i>おすすめ上位10（押すと説明へ）</div><div><i style="background:var(--brown)"></i>ほかの入れる候補</div><div><i class="cross"></i>探す場所の中心</div><div><i class="ring"></i>探す範囲</div><div><i class="dash"></i>範囲の外でも、点を下げて候補に残す所</div></details></div>
+    <div class="mapbox" id="mapwrap"><div id="map" aria-label="施設の地図"></div><div class="maphint" id="maphint">地図を押すと、そこを中心に探せます</div><button class="chip zoom" id="zoom" type="button">府県の全体を見る</button><details class="legend" id="legend" open><summary>地図の見方</summary><div><i class="pinl">1</i>おすすめ上位10（押すと説明へ）</div><div><i style="background:var(--brown)"></i>ほかの入れる候補</div><div><i class="cross"></i>探す場所の中心</div><div><i class="ring"></i>探す範囲</div><div><i class="dash"></i>範囲の外でも、点を下げて候補に残す所</div></details></div>
     <div class="sum"><h2 id="headline">読み込み中…</h2><span class="small" id="sub"></span></div>
     <div class="pnote" id="prefNotes" hidden></div>
+    <div class="tlab">表示する施設の種類（押すと表示・非表示を切り替え）</div>
     <div class="types" id="types"></div>
     <div class="tools">
       <label class="f">施設名でさがす<input type="search" id="fq" placeholder="施設名の一部（例：さくら）" autocomplete="off" enterkeyhint="search"></label>
@@ -230,6 +268,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
         <li>厚生労働省「<a href="https://www.kaigokensaku.mhlw.go.jp/" target="_blank" rel="noopener">介護サービス情報公表システム</a>」<span id="srcPrefs">各県</span>の事業所の詳細・運営状況、有料老人ホームとサービス付き高齢者向け住宅の一覧（<span id="srcDates">2026年11月30日</span>取得）。このサイトでは、公表された情報をもとに独自に計算・加工しています。</li>
         <li>施設の一覧（三重県以外）、市区町村の一覧、位置の誤りを補うための事業所の位置：厚生労働省「介護サービス情報公表システム」から抽出したデータ（<a href="https://www.mhlw.go.jp/stf/kaigo-kouhyou_opendata.html" target="_blank" rel="noopener">オープンデータ</a>、令和8年7月9日版、CC BY 4.0）を加工して作成。</li>
         <li>食費・居住費の基準額と負担限度額、介護報酬の単位数・加算率：厚生労働省の公表資料（令和8年度）。</li>
+        <li>「駅名で探す」の駅の名前・路線・位置：国土交通省「<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html" target="_blank" rel="noopener">国土数値情報（鉄道データ）</a>」令和7年度版（CC BY 4.0）を加工して作成。駅の市区町村は、近くの介護事業所の所在地から推定したものです。</li>
         <li>サービス付き高齢者向け住宅の詳しい登録情報は、各住宅の「サ高住の登録情報」から国土交通省の<a href="https://www.satsuki-jutaku.mlit.go.jp/" target="_blank" rel="noopener">サービス付き高齢者向け住宅情報提供システム</a>でご覧ください。</li>
       </ul>
       <h3 id="reviews">専門職の評価について</h3>
@@ -318,6 +357,12 @@ const TUNE = [
   ['NEUTRAL','ほかの条件で情報がないときの点',0,100,5,v=>v+'点']
 ];
 const WL = ['ふつう','重視','とても重視'];
+// 重視の選び方（a 押すたびに2倍→3倍→元に戻る、b 「重視」「とても重視」の2段、c 3つのボタン）。重みの値（1・2・3）はどれも同じ
+const WSTYLE = ['a', 'b', 'c'].includes('a') ? 'a' : 'a';
+// 予算の上限の選びかた（万円）。例の 13・15・18 も入る
+const BUDGETS = [7,8,9,10,11,12,13,14,15,16,17,18,19,20,22,25,30,35,40,50];
+// 最初に開いたときの条件（例ではなく中立のもの）
+const START = {st:0, 範囲km:10, 要介護度:'要介護3', 認知症の診断:false, 医療:[], 予算:null, 負担割合:1, 負担段階:'第4段階', 個室希望:false, 重視:{}};
 const GROUPS = ['特養','老健','介護医療院','GH','特定施設','住宅型','サ高住'];
 const GSHORT = {特養:'特養',老健:'老健',介護医療院:'介護医療院',GH:'グループホーム',特定施設:'介護付きホーム',住宅型:'住宅型有料',サ高住:'サ高住'};
 let D = null, META = null, loaded = {}, centers = {}, P = Object.assign({}, RE.DEF), pick = null, shown = 20, last = null, hidden = new Set();
@@ -328,9 +373,21 @@ let U = {重視:{}, 医療:[]};
 // ---------- form ----------
 $('level').innerHTML = RE.LEVELS.map(l => `<option>${l}</option>`).join('');
 $('needs').innerHTML = RE.NEEDS.map((n,i) => `<label><input type="checkbox" id="need${i}" value="${n}">${n}</label>`).join('');
-$('weights').innerHTML = RE.CONDS.map((c,i) => `<div class="w" data-c="${c}"><span>${c === '医療対応' ? '医療' : c}</span>${WL.map((l,k) => `<button type="button" data-v="${k+1}" aria-pressed="false">${l}</button>`).join('')}</div>`).join('');
+const WLAB = c => c === '医療対応' ? '医療' : c;
+if (WSTYLE === 'c') $('weights').innerHTML = RE.CONDS.map((c,i) => `<div class="w" data-c="${c}"><span>${WLAB(c)}</span>${WL.map((l,k) => `<button type="button" data-v="${k+1}" aria-pressed="false">${l}</button>`).join('')}</div>`).join('');
+else if (WSTYLE === 'b') { $('weights').className = 'wrows';
+  $('weights').innerHTML = [[2, '重視する（2倍）'], [3, 'とても重視する（3倍）']].map(([v, t]) => `<div class="wrow"><div class="small">${t}</div><div class="wchips">${RE.CONDS.map(c => `<button type="button" class="chip wchip" data-c="${c}" data-v="${v}" aria-pressed="false">${WLAB(c)}</button>`).join('')}</div></div>`).join('');
+  $('wlegend').textContent = '特に重視するもの'; $('whelp').textContent = '重視したい項目だけ押してください。押さなかった項目は1倍で数えます。もう一度押すと取り消せます。'; }
+else { $('weights').className = 'wchips';
+  $('weights').innerHTML = RE.CONDS.map(c => `<button type="button" class="chip wchip" data-c="${c}" aria-pressed="false">${WLAB(c)}<b class="wx"></b></button>`).join('');
+  $('wlegend').textContent = '特に重視するもの'; $('whelp').textContent = '押した項目を2倍で計算します。もう一度押すと3倍、3回目で元に戻ります。何も押さなければ5つを同じ重さで見ます。'; }
+if (WSTYLE !== 'c') $('wnote').textContent = '5つの項目にそれぞれ0〜100点を付け、その平均を総合点にして並べます。重視した項目は平均のときに多めに数えるだけで、施設を外す条件ではありません。';
+$('budgetSel').innerHTML = '<option value="">上限なし</option>' + BUDGETS.map(v => `<option value="${v}">〜${v}万円</option>`).join('') + '<option value="other">金額を入力する</option>';
+const syncBudget = () => { $('budgetOther').hidden = $('budgetSel').value !== 'other'; };
 $('tune').innerHTML = TUNE.map(t => `<label for="t_${t[0]}">${t[1]}<output id="o_${t[0]}"></output><input type="range" id="t_${t[0]}" min="${t[2]}" max="${t[3]}" step="${t[4]}"></label>`).join('');
 $('types').innerHTML = GROUPS.map(g => `<button class="chip" data-g="${g}" aria-pressed="true">${GSHORT[g]}</button>`).join('');
+$('types2').innerHTML = GROUPS.map(g => `<button class="chip" type="button" data-g="${g}" aria-pressed="true">${GSHORT[g]}</button>`).join('');
+const syncTypes = () => document.querySelectorAll('#types [data-g], #types2 [data-g]').forEach(b => b.setAttribute('aria-pressed', String(!hidden.has(b.dataset.g))));
 
 const prefOf = name => META.prefs.find(p => p.name === name);
 const short = (c, pref) => c.startsWith(pref) ? c.slice(pref.length) : c;
@@ -407,7 +464,7 @@ function missHtml(q, r, list, b) {
   return `<div class="miss"><h3>名前に合うが、いまの一覧にない施設</h3><ul>${items}</ul>${hits.length > 8 ? `<p class="small" style="margin:6px 0 0">ほかに${hits.length - 8}件あります。名前をもう少しくわしく入れてください。</p>` : ''}</div>`;
 }
 function readForm() {
-  const b = parseFloat($('budget').value);
+  const bs = $('budgetSel').value, b = bs === 'other' ? parseFloat($('budget').value) : parseFloat(bs);
   U = {基準地点: basePoint(), 範囲km: +$('radius').value, 住民票の市町: $('city').value, 要介護度: $('level').value,
     認知症の診断: $('dementia').checked, 医療: RE.NEEDS.filter((n,i) => $('need'+i).checked),
     月の予算: b > 0 ? Math.round(b * 10000) : null, 負担割合: +$('ratio').value, 負担段階: $('stage').value, 個室希望: $('private').checked,
@@ -419,12 +476,20 @@ function applyPreset(p) {
   if (st) $('base').value = st.名称;
   $('pref').value = pref; fillCities(); followHome();
   $('radius').value = p.範囲km; $('level').value = p.要介護度;
-  $('dementia').checked = p.認知症の診断; $('private').checked = p.個室希望; $('budget').value = p.予算 ?? '';
+  $('dementia').checked = p.認知症の診断; $('private').checked = p.個室希望;
+  const pb = p.予算 ?? null; $('budgetSel').value = pb == null ? '' : BUDGETS.includes(pb) ? String(pb) : 'other'; $('budget').value = pb != null && !BUDGETS.includes(pb) ? pb : ''; syncBudget();
   $('ratio').value = p.負担割合; $('stage').value = p.負担段階;
   RE.NEEDS.forEach((n,i) => $('need'+i).checked = p.医療.includes(n));
   U.重視 = Object.assign({}, p.重視); syncWeights();
 }
-function syncWeights() { document.querySelectorAll('.w').forEach(r => r.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === (U.重視[r.dataset.c] || 1))))); }
+function syncWeights() {
+  const w = c => U.重視[c] || 1;
+  if (WSTYLE === 'c') document.querySelectorAll('.w').forEach(r => r.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === w(r.dataset.c)))));
+  else if (WSTYLE === 'b') document.querySelectorAll('#weights .wchip').forEach(b => b.setAttribute('aria-pressed', String(w(b.dataset.c) === +b.dataset.v)));
+  else document.querySelectorAll('#weights .wchip').forEach(b => { const v = w(b.dataset.c); b.dataset.w = v; b.setAttribute('aria-pressed', String(v > 1)); b.querySelector('.wx').textContent = v > 1 ? '×' + v : ''; });
+  const on = RE.CONDS.filter(c => w(c) > 1).sort((x, y) => w(y) - w(x));
+  $('wnow').textContent = WSTYLE === 'c' ? '' : on.length ? 'いま重視：' + on.map(c => WLAB(c) + '（' + w(c) + '倍）').join('、') + '。ほかは1倍。' : 'いまは5つを同じ重さで見ています。';
+}
 function syncTune() { TUNE.forEach(t => { $('t_'+t[0]).value = P[t[0]]; $('o_'+t[0]).textContent = t[5](+P[t[0]]); }); }
 
 // ---------- results ----------
@@ -564,6 +629,8 @@ function run() {
   $('prefNotes').hidden = !pn.length && !outs;
   $('prefNotes').innerHTML = pn.map(p => `<div>${noteHtml(p.note)}</div>`).join('') +
     (outs ? `<div>探す範囲が${esc(outs)}にかかっています。${esc(outs)}の施設は、このサイトにまだ載せていないため、候補に出ません。</div>` : '');
+  const cnt = {}; r.out.forEach(o => cnt[o.f.g] = (cnt[o.f.g] || 0) + 1);
+  document.querySelectorAll('#types [data-g]').forEach(x => x.textContent = GSHORT[x.dataset.g] + ' ' + (cnt[x.dataset.g] || 0));
   const dr = Object.entries(r.dropped).sort((a, b) => b[1] - a[1]);
   $('drops').innerHTML = dr.map(([k, v]) => `<li>${esc(k)}：${v}件</li>`).join('');
   drawMap(list);
@@ -583,7 +650,7 @@ function initMap() {
   lmap.on('click', () => lmap.scrollWheelZoom.enable());
   lmap.getContainer().addEventListener('mouseleave', () => lmap.scrollWheelZoom.disable());
   lmap.on('zoomend', placeTop);
-  lmap.on('click', e => { L.popup().setLatLng(e.latlng).setContent('<button class="chip" type="button" data-center="' + e.latlng.lat.toFixed(5) + ',' + e.latlng.lng.toFixed(5) + '">ここを探す場所の中心にする</button>').openOn(lmap); });
+  lmap.on('click', e => { if (pickMode) return; L.popup().setLatLng(e.latlng).setContent('<button class="chip" type="button" data-center="' + e.latlng.lat.toFixed(5) + ',' + e.latlng.lng.toFixed(5) + '">ここを探す場所の中心にする</button>').openOn(lmap); });
   if ($('map').clientWidth < 700) $('legend').open = false;   // 地図が小さいときは凡例をたたむ
 }
 function goCard(k) { const c = $('c' + k); if (!c) return false; c.scrollIntoView({behavior: 'smooth', block: 'center'}); c.classList.add('hi'); setTimeout(() => c.classList.remove('hi'), 1600); return true; }
@@ -642,9 +709,58 @@ $('mapwrap').addEventListener('click', e => {
   const c = e.target.closest('[data-center]'), d = e.target.closest('[data-card]');
   if (d) { lmap.closePopup(); goCard(+d.dataset.card); return; }
   if (!c) return;
-  const [lat, lon] = c.dataset.center.split(',').map(Number); lmap.closePopup(); wide = false;
-  pick = {名称:'地図で選んだ地点', 緯度:lat, 経度:lon}; fillBase(); $('base').value = '地図で選んだ地点'; clearPreset(); run();
+  const [lat, lon] = c.dataset.center.split(',').map(Number); centerAt(lat, lon);
 });
+let pickMode = false;
+// ---------- 駅名で探す（stations.json：[駅名, 緯度, 経度, 都道府県, 市区町村, 路線]。最初に欄を使うときに読み込む） ----------
+let STN = null, STNP = null;
+const loadStations = () => STNP || (STNP = fetch('stations.json').then(r => r.json()).then(d => STN = d).catch(() => { STNP = null; }));
+function stationHits(q) {
+  const k = normName(q).replace(/駅$/, ''); if (!k || !STN) return [];
+  const here = $('spref').value, ok = new Set(META.prefs.map(p => p.name));
+  return STN.map(s => { const n = normName(s[0]), r = n === k ? 0 : n.startsWith(k) ? 1 : n.includes(k) ? 2 : 9;
+    return [r * 4 + (s[3] === here ? 0 : ok.has(s[3]) ? 1 : 2), n.length, s]; }).filter(x => x[0] < 36)
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 12).map(x => x[2]);
+}
+function showStations() {
+  const q = $('stq').value.trim(), ul = $('sthits');
+  if (!q) { ul.hidden = true; ul.innerHTML = ''; return; }
+  if (!STN) { ul.hidden = false; ul.innerHTML = '<li><span class="small" style="padding:8px 10px;display:block">駅の一覧を読み込み中…</span></li>'; loadStations().then(() => { if ($('stq').value.trim() === q) showStations(); }); return; }
+  const ok = new Set(META.prefs.map(p => p.name)), hits = stationHits(q);
+  ul.hidden = false;
+  ul.innerHTML = hits.length ? hits.map((s, i) => `<li><button type="button" data-st="${i}"${ok.has(s[3]) ? '' : ' class="off"'}>${esc(s[0])}駅<span class="small">${esc(s[5])}／${esc(s[3] + s[4])}${ok.has(s[3]) ? '' : '（この' + UNIT + 'はまだ載せていません）'}</span></button></li>`).join('')
+    : `<li><span class="small" style="padding:8px 10px;display:block">「${esc(q)}」に合う駅は見つかりませんでした。漢字の駅名で入れてください。</span></li>`;
+  ul._hits = hits;
+}
+function centerAtStation(s) {
+  if (!META.prefs.some(p => p.name === s[3])) return;
+  $('sthits').hidden = true; $('stq').value = '';
+  if ($('spref').value !== s[3]) { $('spref').value = s[3]; renderPresets(); }
+  if (lmap) lmap.closePopup(); wide = false; setPickMode(false);
+  pick = {名称: s[0] + '駅の付近', 緯度: s[1], 経度: s[2]}; fillBase(); $('base').value = '地図で選んだ地点';
+  if (!homeTouched) { $('pref').value = s[3]; fillCities(); const c = s[3] + s[4], p = prefOf(s[3]);
+    const m = p.cities.find(x => x === c) || p.cities.find(x => c.startsWith(x)); if (m) $('city').value = m; }
+  clearPreset(); shown = 20; run();
+}
+$('stq').addEventListener('focus', loadStations);
+$('stq').addEventListener('input', e => { e.stopPropagation(); showStations(); });
+$('stq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const h = $('sthits')._hits || []; const f = h.find(s => META.prefs.some(p => p.name === s[3])); if (f) centerAtStation(f); } if (e.key === 'Escape') $('sthits').hidden = true; });
+$('sthits').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) centerAtStation($('sthits')._hits[+b.dataset.st]); });
+function setPickMode(on) {
+  pickMode = on; $('pickMap').setAttribute('aria-pressed', String(on)); $('mapwrap').classList.toggle('picking', on);
+  $('maphint').classList.toggle('on', on); $('maphint').textContent = on ? '探したい場所を地図で押してください' : '地図を押すと、そこを中心に探せます';
+  $('pickMap').textContent = on ? '地図で選ぶのをやめる' : '地図で場所を選ぶ';
+}
+function centerAt(lat, lon) {
+  if (lmap) lmap.closePopup(); wide = false; setPickMode(false);
+  pick = {名称:'地図で選んだ地点', 緯度:lat, 経度:lon}; fillBase(); $('base').value = '地図で選んだ地点'; clearPreset(); shown = 20; run();
+}
+$('pickMap').addEventListener('click', () => { setPickMode(!pickMode); if (pickMode) $('mapwrap').scrollIntoView({behavior: 'smooth', block: 'center'}); });
+// 選ぶあいだは、施設の印の上を押しても、その場所を中心にする（地図より先に受け取る）
+$('mapwrap').addEventListener('click', e => {
+  if (!pickMode || !lmap || !$('map').contains(e.target) || e.target.closest('.leaflet-control')) return;
+  e.stopPropagation(); e.preventDefault(); const ll = lmap.mouseEventToLatLng(e); centerAt(ll.lat, ll.lng);
+}, true);
 const mapRO = new ResizeObserver(() => { if (lmap) { lmap.invalidateSize(); placeTop(); } else if (last) drawMap(last.out.filter(o => !hidden.has(o.f.g))); });
 mapRO.observe($('map'));
 
@@ -659,8 +775,12 @@ $('pref').addEventListener('change', () => { homeTouched = true; fillCities(); r
 $('city').addEventListener('change', () => { homeTouched = true; run(); });
 $('presets').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const i = +b.dataset.p; applyPreset(PRESETS[i]); clearPreset();
   document.querySelector(`[data-p="${i}"]`).setAttribute('aria-pressed', 'true'); shown = 20; run(); });
-$('weights').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; U.重視[b.parentNode.dataset.c] = +b.dataset.v; syncWeights(); clearPreset(); run(); });
-$('types').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; const g = b.dataset.g; hidden.has(g) ? hidden.delete(g) : hidden.add(g); b.setAttribute('aria-pressed', String(!hidden.has(g))); shown = 20; run(); });
+$('weights').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  const c = b.dataset.c || b.parentNode.dataset.c, cur = U.重視[c] || 1;
+  U.重視[c] = WSTYLE === 'c' ? +b.dataset.v : WSTYLE === 'b' ? (cur === +b.dataset.v ? 1 : +b.dataset.v) : (cur >= 3 ? 1 : cur + 1);
+  syncWeights(); clearPreset(); run(); });
+['types', 'types2'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; const g = b.dataset.g; hidden.has(g) ? hidden.delete(g) : hidden.add(g); syncTypes(); shown = 20; run(); }));
+$('budgetSel').addEventListener('change', () => { syncBudget(); if ($('budgetSel').value === 'other') $('budget').focus(); });
 $('list').addEventListener('click', e => { if (e.target.id === 'more') { shown += 20; run(); } });
 $('fq').addEventListener('input', () => { shown = 20; run(); });
 $('fsort').addEventListener('change', () => { shown = 20; run(); });
@@ -698,7 +818,7 @@ fetch('prefs.json').then(r => r.json()).then(m => {
   const q = new URLSearchParams(location.search).get('pref');
   const first = m.prefs.find(p => p.slug === q) || m.prefs.find(p => p.name === '三重県') || m.prefs[0];
   $('spref').value = first.name;
-  syncTune(); renderPresets(); applyPreset(PRESETS[0]); $('presets').firstChild.setAttribute('aria-pressed', 'true'); run();
+  syncTune(); renderPresets(); applyPreset(START); run();
   REVP.then(d => { if (d && d.facs) { REV = d; run(); } });
 }).catch(() => { $('headline').textContent = '施設データを読み込めませんでした'; });
 }
