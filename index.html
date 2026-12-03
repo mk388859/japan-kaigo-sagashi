@@ -270,7 +270,6 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
   </main>
 </div>
 
-<div class="pv" id="pv">確認用のページです（公開中のサイトは変わっていません）<br>重視の選び方：<a href="?preview=1&amp;w=a" data-w="a">案A</a><a href="?preview=1&amp;w=b" data-w="b">案B</a><a href="?preview=1&amp;w=c" data-w="c">今の形</a></div>
 <link rel="stylesheet" href="leaflet.css">
 <script src="leaflet.js"></script>
 <script src="engine.js"></script>
@@ -348,7 +347,7 @@ const TUNE = [
 ];
 const WL = ['ふつう','重視','とても重視'];
 // 重視の選び方（a 押すたびに2倍→3倍→元に戻る、b 「重視」「とても重視」の2段、c 3つのボタン）。重みの値（1・2・3）はどれも同じ
-const WSTYLE = ['a', 'b', 'c'].includes(new URLSearchParams(location.search).get('w') || 'a') ? new URLSearchParams(location.search).get('w') || 'a' : 'a';
+const WSTYLE = ['a', 'b', 'c'].includes('a') ? 'a' : 'a';
 // 予算の上限の選びかた（万円）。例の 13・15・18 も入る
 const BUDGETS = [7,8,9,10,11,12,13,14,15,16,17,18,19,20,22,25,30,35,40,50];
 // 最初に開いたときの条件（例ではなく中立のもの）
@@ -745,7 +744,6 @@ $('miss').addEventListener('click', e => { const g = e.target.closest('[data-go]
 $('reset').addEventListener('click', () => { P = Object.assign({}, RE.DEF); $('sepq').checked = false; syncTune(); run(); });
 
 if (/tune/.test(location.hash + location.search)) $('tuneBox').hidden = false;
-document.querySelectorAll('#pv [data-w]').forEach(a => { if (a.dataset.w === WSTYLE) a.setAttribute('aria-current', 'true'); });
 $('gores').addEventListener('click', () => $('results').scrollIntoView({behavior:'smooth'}));
 const ymd = d => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日');
 fetch('prefs.json').then(r => r.json()).then(m => {
