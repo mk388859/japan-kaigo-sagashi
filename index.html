@@ -85,6 +85,7 @@ summary{cursor:pointer;font-weight:700;font-size:15px}
 .rk.lo{color:var(--brown)}.rk.w3{font-size:17px;padding-top:4px}
 .nm{font-size:18px;font-weight:700;line-height:1.35;margin:0}
 .meta{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 12px}
+.meta .vac.op{color:var(--ink)}
 .tot{text-align:right}
 .tot b{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
 .tot span{display:block;font-size:12px;color:var(--mute)}
@@ -205,7 +206,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
       <h3>ご注意</h3>
       <ul id="cautions">
         <li>月額は公表データから計算した目安です。介護保険の自己負担は令和8年6月からの単位数と加算で概算しています。医療費、おむつ代、日用品などは含みません。実際の費用は施設に確認してください。</li>
-        <li>入居できるか、空きがあるかは施設に確認してください。距離は直線距離です。公表データの位置が誤っているか空欄の施設は、同じ町名など近くのほかの事業所の位置から推定し、「距離はおおよそ」と表示しています。</li>
+        <li>入居できるか、空きがあるかは施設に確認してください。「空きの目安」は、施設が公表システムに記入した時点の定員と入居者の数の差で、いまの空きではありません（記入から2年以上たった施設とサービス付き高齢者向け住宅は出していません）。距離は直線距離です。公表データの位置が誤っているか空欄の施設は、同じ町名など近くのほかの事業所の位置から推定し、「距離はおおよそ」と表示しています。</li>
         <li>施設の情報は、施設が公表システムに記入した内容です。記入の誤りや古い情報が含まれることがあります。各施設の「公表日」をご確認ください。公表システムに情報がない施設（新しい施設や、一部の有料老人ホームなど）は、このサイトに載っていないことがあります。</li>
         <li id="outNote" hidden>対象でない<span class="punit">県</span>の施設は、探す範囲に入っていても候補に出ません。探す範囲がかかるときは、条件の欄の下でお知らせします。</li>
         <li>入力した条件はお使いの端末の中だけで計算し、どこにも送信・保存しません。</li>
@@ -424,21 +425,30 @@ function oldYears(f) {
   const y = Math.floor((Date.parse(p.date) - Date.parse(f.pd)) / 31557600000);
   return y >= 2 ? y : 0;
 }
+// 空きの目安（定員 − 入居者数。施設が記入した時点の数）。情報が取得日より2年以上前の施設と、目安のない施設は null
+function vacancy(f) {
+  const v = f.vac, p = META.prefs.find(p => f.c.startsWith(p.name));
+  if (!v || !p || !p.date || (Date.parse(p.date) - Date.parse(v[2] + '-01')) / 31557600000 >= 2) return null;
+  const n = v[0] - v[1], when = v[2].replace(/^(\d+)-0?(\d+)$/, '$1年$2月') + (v[3] === 'k' ? 'に施設が記入した数' : 'に公表された数');
+  return { n, short: n > 0 ? `空きの目安 あと${n}人` : '空きの目安 なし',
+    long: `${n > 0 ? `あと${n}人` : 'なし'}（定員${v[0]}人、入居${v[1]}人。${when}${v[4] ? '。定員は居室数などからの推計' : ''}）。いまの空きとは違うことがあります。入れるかどうかは施設にお確かめください`,
+    same: v[3] === 'k' };
+}
 function card(o, n) {
-  const f = o.f, i = o.info, oy = oldYears(f);
+  const f = o.f, i = o.info, oy = oldYears(f), vc = vacancy(f);
   const cost = (i ? `月 <b>${RE.yen(i['合計'])}円</b>${i['合計_最高'] > i['合計'] ? '〜' + RE.yen(i['合計_最高']) + '円' : ''}<span class="small">（住まいと食事 ${RE.yen(i['住まいと食事'])}円＋介護保険 ${RE.yen(i['自己負担'])}円、${esc(i['部屋'])}）</span>` : '<span class="small">月額は公表されていません</span>')
     + (oy ? `<span class="small old">公表情報が${oy}年以上前のものです</span>` : '');
   const link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : '';
   const notes = o.notes.length ? `<div class="note">${o.notes.map(esc).join('<br>')}</div>` : '';
   return `<article class="card" id="c${n}"><div class="rk${n > 10 ? ' lo' : ''}${n > 99 ? ' w3' : ''}">${n}</div>
-  <div><h3 class="nm">${esc(f.n)}</h3><div class="meta"><span>${esc(f.t)}</span><span>${esc(f.c + (f.w || ''))}</span><span>${o.d.toFixed(1)}km</span>${f.cap ? `<span>定員${esc(f.cap)}人</span>` : ''}</div></div>
+  <div><h3 class="nm">${esc(f.n)}</h3><div class="meta"><span>${esc(f.t)}</span><span>${esc(f.c + (f.w || ''))}</span><span>${o.d.toFixed(1)}km</span>${f.cap ? `<span>定員${esc(f.cap)}人</span>` : ''}${vc ? `<span class="vac${vc.n > 0 ? ' op' : ''}">${vc.short}</span>` : ''}</div></div>
   <div class="tot"><b>${o.total.toFixed(0)}</b><span>総合点</span></div>
   <div class="money">${cost}</div>
   <div class="bars">${RE.CONDS.map(c => bar(o, c)).join('')}</div>
   <details><summary>点の理由と施設の情報</summary>
   <dl><dt>地域</dt><dd>${esc(o.why['地域'])}</dd><dt>費用</dt><dd>${esc(o.why['費用'])}</dd><dt>介護度</dt><dd>${esc(o.why['介護度'])}</dd>
   <dt>医療</dt><dd>${medRows(o)}</dd><dt>介護の質</dt><dd>${esc(o.why['介護の質'])}</dd>
-  <dt>住所</dt><dd>${esc(f.a)}</dd>${f.tel ? `<dt>電話</dt><dd>${esc(f.tel)}</dd>` : ''}${f.wait ? `<dt>待機者</dt><dd>${esc(f.wait)}人</dd>` : ''}
+  <dt>住所</dt><dd>${esc(f.a)}</dd>${f.tel ? `<dt>電話</dt><dd>${esc(f.tel)}</dd>` : ''}${vc ? `<dt>空きの目安</dt><dd>${esc(vc.long)}</dd>` : ''}${f.wait ? `<dt>待機者</dt><dd>${esc(f.wait)}人${vc && vc.same ? '（空きの目安と同じ時点）' : ''}</dd>` : ''}
   ${f.cn ? `<dt>費用の注意</dt><dd>${esc(f.cn)}</dd>` : ''}
   <dt>くわしく</dt><dd>${[link(f.hp, '施設のサイト'), link(f.pub, '公表システムのページ'), link(f.sj, 'サ高住の登録情報（国土交通省）')].filter(Boolean).join('　') || '－'}</dd>${f.pd ? `<dt>公表日</dt><dd>${esc(f.pd.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日'))}${oy ? `（${oy}年以上前の情報です。料金や職員の体制などが変わっていることがあります。施設にお確かめください）` : ''}</dd>` : ''}
   <dt>データ</dt><dd>5条件のうち ${o.sure} つは公表データで確かめられた点です</dd></dl>${notes}</details></article>`;
