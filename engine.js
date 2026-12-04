@@ -28,6 +28,7 @@ var RE = (function () {
     var g = f.g, i = LEVELS.indexOf(u['要介護度']), notes = [];
     if (/^(旧登録|重複登録)/.test(f.k)) return [false, '登録の重複', []];
     if (/^休止/.test(f.k)) return [false, '休止中（県や市の一覧による）', []];
+    if (/^廃止.*に廃止の届出がある）$/.test(f.k)) return [false, '廃止の届出がある（県や市の一覧による）', []];
     if (/^廃止/.test(f.k)) return [false, '県や市の一覧にない（廃止とみられる）', []];
     if (/^養護老人ホーム/.test(f.k)) return [false, '養護老人ホーム（入所は市町村が決める）', []];
     if (f.lat == null) return [false, '場所が不明', []];
