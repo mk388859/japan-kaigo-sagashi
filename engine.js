@@ -80,8 +80,10 @@ var RE = (function () {
       // 個室を希望する方には多床室の額を出さない。ユニット型個室的多床室も、ほかに個室の額がある施設では出さない（この種類しかない施設はその額を出す）
       var hasPrivate = f.fee['ユニット型個室'] != null || f.fee['従来型個室'] != null;
       // 個室を希望する方には、部屋の種類ごとに書かれた特別な室料（f.sr。1日の額）を足す。「高い部屋」にも同じ種類の額を足す。
-      // 補足給付の対象ではないので、減額のある段階でもそのまま足す（2026-12-05 本人の決定「種類ごとの室料だけ入れる」）
-      var sr = (u['個室希望'] && f.sr) || null, hit = [];
+      // 補足給付の対象ではないので、減額のある段階でもそのまま足す（2026-12-05 本人の決定「種類ごとの室料だけ入れる」）。
+      // 全室が個室で、どの部屋にも室料がかかる施設（f.sra）は、個室を希望しないときの費用にも足す（2026-12-05 本人の決定「月額の目安にも足す」）。
+      // この施設の f.rooms（減額のない第4段階の額）には室料が入っているので、第4段階では足さない。減額のある段階では、計算し直した額に足す
+      var always = !!f.sra, sr = ((u['個室希望'] || always) && f.sr) || null, hit = [];
       f.rooms.forEach(function (rm, k) {
         var room = rm[0];
         if (u['個室希望'] && (room.indexOf('多床室') === 0 || (room.indexOf('ユニット型個室的多床室') === 0 && hasPrivate))) return;
@@ -95,12 +97,15 @@ var RE = (function () {
         }
         if (sr) {
           var base = room.replace('（高い部屋）', '');
-          if (sr[base] != null) { house += sr[base] * 30; if (hit.indexOf(base) < 0) hit.push(base); }
+          if (sr[base] != null) { if (!(always && stage === '第4段階')) house += sr[base] * 30; if (hit.indexOf(base) < 0) hit.push(base); }
         }
         opts.push([room, house, copay(cps[k])]);
       });
       if (stage !== '第4段階' && opts.length) notes.push('食費と居住費は' + stage + 'の負担限度額で計算');
-      if (hit.length) notes.push('個室を希望する方の費用なので、特別な室料（' + hit.map(function (b) { return b + ' 1日' + yen(sr[b]) + '円'; }).join('・') + '）を足した' + (f.srn ? '。' + f.srn : ''));
+      if (hit.length) {
+        var plus = hit.map(function (b) { return b + ' 1日' + yen(sr[b]) + '円'; }).join('・');
+        notes.push((always ? '全室が個室で、どの部屋にも特別な室料（' + plus + '）がかかるので、費用に足した' : '個室を希望する方の費用なので、特別な室料（' + plus + '）を足した') + (f.srn ? '。' + f.srn : ''));
+      }
       return [opts, notes];
     }
     if (!f.rooms || !cps) return [[], ['月額が公表されていない']];
