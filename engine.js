@@ -79,6 +79,9 @@ var RE = (function () {
       if (f.fd == null || !cps) return [[], ['食費・居住費が公表されていない']];
       // 個室を希望する方には多床室の額を出さない。ユニット型個室的多床室も、ほかに個室の額がある施設では出さない（この種類しかない施設はその額を出す）
       var hasPrivate = f.fee['ユニット型個室'] != null || f.fee['従来型個室'] != null;
+      // 個室を希望する方には、部屋の種類ごとに書かれた特別な室料（f.sr。1日の額）を足す。「高い部屋」にも同じ種類の額を足す。
+      // 補足給付の対象ではないので、減額のある段階でもそのまま足す（2026-12-05 本人の決定「種類ごとの室料だけ入れる」）
+      var sr = (u['個室希望'] && f.sr) || null, hit = [];
       f.rooms.forEach(function (rm, k) {
         var room = rm[0];
         if (u['個室希望'] && (room.indexOf('多床室') === 0 || (room.indexOf('ユニット型個室的多床室') === 0 && hasPrivate))) return;
@@ -90,9 +93,14 @@ var RE = (function () {
           var fd = Math.min(f.fd, M.kijun['食費'][stage]), fe = Math.min(fee, M.kijun[key][stage]);
           house = Math.floor((fd + fe) * 30);
         }
+        if (sr) {
+          var base = room.replace('（高い部屋）', '');
+          if (sr[base] != null) { house += sr[base] * 30; if (hit.indexOf(base) < 0) hit.push(base); }
+        }
         opts.push([room, house, copay(cps[k])]);
       });
       if (stage !== '第4段階' && opts.length) notes.push('食費と居住費は' + stage + 'の負担限度額で計算');
+      if (hit.length) notes.push('個室を希望する方の費用なので、特別な室料（' + hit.map(function (b) { return b + ' 1日' + yen(sr[b]) + '円'; }).join('・') + '）を足した' + (f.srn ? '。' + f.srn : ''));
       return [opts, notes];
     }
     if (!f.rooms || !cps) return [[], ['月額が公表されていない']];
