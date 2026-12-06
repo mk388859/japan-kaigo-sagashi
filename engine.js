@@ -33,6 +33,7 @@ var RE = (function () {
     if (/^養護老人ホーム/.test(f.k)) return [false, '養護老人ホーム（入所は市町村が決める）', []];
     if (f.lat == null) return [false, '場所が不明', []];
     if (f.k) notes.push(f.k);
+    if (f.kn) f.kn.forEach(function (x) { notes.push(x); });      // 確認事項のうち、探す方の判断に関わる注意（recommend.py の card_notes）
     if (g === '特養' && i < 5) return [false, '特養は原則 要介護3以上', []];
     if ((g === '老健' || g === '介護医療院') && i < 3) return [false, '要介護1以上が対象', []];
     if (g === '介護医療院' && !(u['医療'] || []).some(function (n) { return NEEDS.indexOf(n) >= 0; })) return [false, '介護医療院は長く医療が必要な方が対象', []];
