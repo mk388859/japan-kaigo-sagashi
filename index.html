@@ -41,6 +41,22 @@ h1{font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:-.01em;margin:0
 .chui details[data-now] summary::after{content:"（いま探している所）";font-weight:400;font-size:13px;color:var(--brown);margin-left:6px}
 .chui details>div{margin:6px 0 4px;font-size:14px}
 .pnote a.go{font-weight:700;white-space:nowrap}
+.lead{flex-basis:100%;margin:2px 0 0;padding:0;list-style:none;font-size:15px;line-height:1.55}
+.lead li{position:relative;padding-left:1.1em}.lead li+li{margin-top:2px}
+.lead li::before{content:"";position:absolute;left:.15em;top:.62em;width:.45em;height:.45em;border-radius:50%;background:var(--mag)}
+.lead b{font-weight:700}
+.first{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:8px}
+.cta{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--mag);color:#fff;font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer}
+.cta:hover{filter:brightness(1.08)}
+.first .links{font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
+@media(min-width:960px){.first .cta{display:none}}
+details.more{margin:0 0 12px}
+details.more>summary{font-size:15px}
+details.more>summary .small{font-weight:400;margin-left:4px}
+details.more[open]>summary{margin-bottom:10px}
+.unei{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0}
+.unei p{margin:4px 0}
+.unei .who{font-weight:700;font-size:16px}
 .badge{font-size:13px;border:1px solid var(--brown);color:var(--brown);border-radius:4px;padding:1px 8px}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:18px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px))}
 /* side panel */
@@ -194,7 +210,15 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
   <h1 id="siteTitle">介護施設さがし</h1>
   <span class="badge">試行版</span>
   <a class="toplink" href="#chui" id="chuiLink" aria-haspopup="dialog"><i aria-hidden="true">!</i>ご注意・データについて</a>
-  <p><b id="covered"></b>地域・費用・介護度・医療・介護の質の5つで、入れる施設を点数順に並べます。</p>
+  <ul class="lead">
+    <li><b id="covered"></b>条件に合って<b>入れる施設だけ</b>を、点数の高い順に並べます。</li>
+    <li>点は、地域・費用・介護度・医療・介護の質の5つで付けます。</li>
+    <li>広告や掲載料はなく、施設からの依頼で順位が変わることはありません。</li>
+  </ul>
+  <div class="first">
+    <button class="cta" type="button" id="goMap">地図で探す場所を選ぶ</button>
+    <span class="links"><a href="#kime">並び順の決め方</a><a href="#unei">運営者について</a></span>
+  </div>
 </header>
 
 <div class="wrap">
@@ -211,7 +235,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
       <label class="f">住民票のある<span class="punit">県</span><select id="pref"></select></label>
       <label class="f">住民票のある市町村<select id="city"></select></label>
     </div>
-    <p class="small" style="margin:0 0 12px">住民票の市町村は、グループホームなど、その市町村に住む方だけが入れる施設の判定に使います。探す場所と違うときは選び直してください。</p>
+    <p class="small" style="margin:0 0 12px">グループホームなど、その市町村に住む方だけが入れる施設の判定に使います。</p>
     <div class="row">
       <label class="f">要介護度<select id="level"></select></label>
     </div>
@@ -226,20 +250,15 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
       <div class="checks" style="align-self:end"><label><input type="checkbox" id="dementia">認知症の診断あり</label><label><input type="checkbox" id="private">個室を希望する</label></div>
     </div>
     <p class="small" style="margin:-6px 0 12px">「個室を希望する」にすると、相部屋（多床室）しかない施設を外し、費用は個室の料金で計算します。</p>
+    <details class="more" id="moreBox"><summary>くわしい条件<span class="small" id="moreNow"></span></summary>
     <fieldset><legend>必要な医療</legend><div class="checks" id="needs"></div></fieldset>
     <fieldset><legend>施設の種類</legend><div class="types" id="types2"></div>
       <p class="small" style="margin:2px 0 0">押して色が消えた種類は、一覧と地図に出しません（点数は変わりません）。結果の上にも同じボタンがあります。</p></fieldset>
     <fieldset><legend id="wlegend">何を重視しますか</legend><p class="small" id="whelp" style="margin:0 0 6px"></p><div id="weights"></div><p class="wnow" id="wnow"></p>
       <p class="small" id="wnote" style="margin:8px 0 4px">5つの項目それぞれに0〜100点を付け、その平均を総合点にして並べます。「重視」にした項目は2倍、「とても重視」は3倍に数えるので、その項目の点が高い施設が上に来やすくなります。施設を外したり、決まった点に届かない施設を除いたりするものではありません。</p>
-      <details class="small"><summary>それぞれの点の付け方</summary><ul style="margin:6px 0 0;padding-left:1.2em">
-        <li><b>地域</b>：探す場所の中心で100点、範囲の端で50点。範囲の1.5倍の距離までは候補に残し、遠いほど0点に近づきます。</li>
-        <li><b>費用</b>：月額の目安が予算の8割以下なら100点、予算ちょうどで80点、予算の1.2倍で0点。予算を入れないときは、候補の中で安いほど高い点です。</li>
-        <li><b>介護度</b>：入居者のうち、要介護度が近い方（前後1段階まで）の割合。7割以上なら100点です。</li>
-        <li><b>医療</b>：選んだ医療に対応していれば100点、対応していないものが1つでもあれば0点。施設に確認が要るものは半分に数えます。医療を選ばないときはどの施設も100点なので、順位は変わりません。</li>
-        <li><b>介護の質</b>：施設が「実施している」と答えた取り組み（利用者の権利を守る取り組み、事故や感染症への備え、職員の研修など）の割合と、職員の体制（職員1人当たりの利用者数、介護福祉士の割合、経験5年以上の割合、退職の少なさ）を、同じ種類の施設どうしで比べた順位です。真ん中くらいなら50点、上位ほど100点に近くなります。</li>
-        <li>情報が公表されていない項目は50点として数えます。</li>
-      </ul></details>
+      <p class="small" style="margin:0"><a href="#kime" data-to="kimeHow">それぞれの点の付け方</a></p>
     </fieldset>
+    </details>
     <details class="ex" id="exBox"><summary>入力例を見る（ご家族・ケアマネ・ご本人）</summary>
       <p class="small" style="margin:6px 0 0">押すと、その例の条件が上の欄に入ります。</p>
       <div class="presets" id="presets"></div>
@@ -271,31 +290,55 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
     <section class="about" id="about" aria-labelledby="aboutH">
       <h2 id="aboutH">このサイトについて</h2>
       <p><span id="aboutArea">対象の県</span>の介護施設・高齢者向け住宅（特養、老健、介護医療院、グループホーム、介護付きホーム、住宅型有料老人ホーム、サービス付き高齢者向け住宅、三重県のケアハウス）<span id="aboutCount"></span>件から、入力した条件で入れる施設を選び、点数の高い順に並べます。一覧は月額の安い順や近い順にも並べ替えられます（点数は変わりません）。探す範囲が県境をまたぐときは、隣の<span class="punit">県</span>の施設も候補に入ります。施設探しの最初の手がかりとしてお使いください。</p>
-      <h3>並び順の決め方</h3>
-      <ul>
-        <li>まず、制度上入れない施設を外します（例：特養は原則要介護3以上、グループホームは認知症の診断があり同じ市町村に住民票がある方、施設が書いている入居対象に合わない有料老人ホーム）。</li>
-        <li>残った施設に、地域（距離）・費用（予算との比べ）・介護度（同じくらいの要介護度の入居者の割合）・医療（必要な医療に対応しているか）・介護の質の5つで0〜100点を付け、「重視」は2倍、「とても重視」は3倍にして平均します。「重視」「とても重視」は総合点での比重を変えるだけで、施設を外す条件ではありません。</li>
-        <li>「個室を希望する」を選ぶと、特養・老健・介護医療院・住宅型有料老人ホームのうち相部屋（多床室）しかない施設を外し、費用は個室の料金で計算します。特養・老健・介護医療院で、個室にかかる特別な室料（居住費とは別にかかる額）が部屋の種類ごとに公表されているときは、その額も足します。全室が個室で、どの部屋にも特別な室料がかかる施設は、個室を希望しないときの費用にも、その額を足しています。一部の部屋だけにかかる室料や、部屋の種類が書かれていない室料は足さずに、注意書きに出しています。グループホーム・介護付きホーム・サービス付き高齢者向け住宅は外さないので、部屋の種類は施設に確認してください。</li>
-        <li>情報が公表されていない項目は50点とし、「情報なし」と表示します。住宅型有料老人ホームとサービス付き高齢者向け住宅は、介護の質の情報が公表の対象外のため、質は「情報なし」です。介護付きでないケアハウスも、介護の質・入居者の要介護度・医療の体制は「情報なし」です。</li>
-        <li>ケアハウス（軽費老人ホーム）は、介護付き（特定施設）の指定を受けたものは「介護付きホーム」に入っています。それ以外のケアハウスは、いまは三重県の施設だけを「ケアハウス」として載せています。原則60歳以上で身の回りのことが自分でできる方が対象のため、要介護3以上の方の条件では外します。月額の事務費は前年の収入で決まるため、年収150万円以下の場合の額で点を付け、収入がいちばん多い場合の額も並べて出します。料金表が見つからなかった施設は、月額を「情報なし」としています。</li>
-        <li>広告や掲載料はなく、施設からの依頼で順位が変わることはありません。</li>
-      </ul>
-      <h3>「介護の質」の点について</h3>
-      <p>介護サービス情報公表システムの「運営状況」で、施設が「実施している」と記入したチェック項目の割合と、職員の体制（職員1人当たりの利用者数、介護福祉士の割合、経験5年以上の割合、退職の少なさ）を、このサイトで扱うすべての<span class="punit">県</span>の同じ種類の施設の中で比べた順位です。順位を0〜100点に直しており、真ん中くらいの施設は50点ほど、上位ほど100点に近くなります。施設の自己申告にもとづくもので、実際のケアの良し悪しを直接はかったものではありません。見学や面談で確かめてください。</p>
+      <p>入れない施設の外し方、5つの点の付け方、「介護の質」の点の意味は「<a href="#kime">並び順の決め方</a>」にまとめています。</p>
       <h3>ご注意とデータの出所</h3>
       <p>月額や空きの目安についての注意、このサイトに載っていない施設がある<span class="punit">県</span>のお知らせ、データの出所は、ページ右上の「<a href="#chui" class="chuiOpen">ご注意・データについて</a>」にまとめています。</p>
-      <h3 id="reviews">専門職の評価について</h3>
-      <p>ケアマネジャー、病院の相談員、地域包括支援センターの職員など、仕事で施設に関わった方から、フォームで評価を受け付けています。運営者がすべての回答に目を通し、所属する事業所を確かめたうえで、同じ施設に3件以上集まったときだけ、項目ごとの平均と数えた結果を載せます。一人ひとりの回答や自由記述はそのまま載せません。関わった時期が3年より前の回答は集計しません。</p>
-      <p>人の名前など個人が分かること、確かめられない断定、伝え聞いた話、施設の関係者による回答は載せません。評価はおすすめの点数や順位には使っていません。</p>
-      <p>施設の方からの訂正・削除のお申し出や、「施設からのひとこと」の掲載のご希望は、下の連絡先までお知らせください。お申し出を受けた施設の評価は、内容を確かめるあいだ表示を止めます。</p>
-      <h3>運営者・お問い合わせ</h3>
-      <p id="contact">運営：Masashi Kadoya<br>情報の誤りのお知らせ・お問い合わせ：<a href="mailto:mkadoya1918@gmail.com">mkadoya1918@gmail.com</a></p>
+      <h3 id="unei">運営者について</h3>
+      <div class="unei">
+        <p class="who">角谷 正志（かどや まさし）</p>
+        <p>滋賀大学大学院データサイエンス研究科で、介護施設のケアの質を研究しています。国が公表している全国の介護施設のデータを分析するのが本業で、このサイトも同じ公開データをもとに、個人で作っています。</p>
+        <p class="small">大学や研究室が運営するものではありません。点の付け方は、すべて「<a href="#kime">並び順の決め方</a>」に公開しています。</p>
+      </div>
+      <h3>お問い合わせ</h3>
+      <p id="contact">情報の誤りのお知らせ・お問い合わせ・施設の方からのお申し出：<a href="mailto:mkadoya1918@gmail.com">mkadoya1918@gmail.com</a></p>
     </section>
   </main>
 </div>
 
+<dialog class="chui" id="kime" aria-labelledby="kimeH">
+  <div class="hd"><h2 id="kimeH">並び順の決め方</h2><button class="chip" type="button" data-close>閉じる</button></div>
+  <div class="bd">
+    <nav class="toc" aria-label="このページの中"><a href="#kimeOrder">並べ方</a><a href="#kimeHow">5つの点の付け方</a><a href="#kimeQ">「介護の質」の点</a><a href="#reviews">専門職の評価</a></nav>
+    <h3 id="kimeOrder">並べ方</h3>
+    <ul>
+      <li>まず、制度上入れない施設を外します（例：特養は原則要介護3以上、グループホームは認知症の診断があり同じ市町村に住民票がある方、施設が書いている入居対象に合わない有料老人ホーム）。</li>
+      <li>残った施設に、地域（距離）・費用（予算との比べ）・介護度（同じくらいの要介護度の入居者の割合）・医療（必要な医療に対応しているか）・介護の質の5つで0〜100点を付け、「重視」は2倍、「とても重視」は3倍にして平均します。「重視」「とても重視」は総合点での比重を変えるだけで、施設を外す条件ではありません。</li>
+      <li>「個室を希望する」を選ぶと、特養・老健・介護医療院・住宅型有料老人ホームのうち相部屋（多床室）しかない施設を外し、費用は個室の料金で計算します。特養・老健・介護医療院で、個室にかかる特別な室料（居住費とは別にかかる額）が部屋の種類ごとに公表されているときは、その額も足します。全室が個室で、どの部屋にも特別な室料がかかる施設は、個室を希望しないときの費用にも、その額を足しています。一部の部屋だけにかかる室料や、部屋の種類が書かれていない室料は足さずに、注意書きに出しています。グループホーム・介護付きホーム・サービス付き高齢者向け住宅は外さないので、部屋の種類は施設に確認してください。</li>
+      <li>情報が公表されていない項目は50点とし、「情報なし」と表示します。住宅型有料老人ホームとサービス付き高齢者向け住宅は、介護の質の情報が公表の対象外のため、質は「情報なし」です。介護付きでないケアハウスも、介護の質・入居者の要介護度・医療の体制は「情報なし」です。</li>
+      <li>ケアハウス（軽費老人ホーム）は、介護付き（特定施設）の指定を受けたものは「介護付きホーム」に入っています。それ以外のケアハウスは、いまは三重県の施設だけを「ケアハウス」として載せています。原則60歳以上で身の回りのことが自分でできる方が対象のため、要介護3以上の方の条件では外します。月額の事務費は前年の収入で決まるため、年収150万円以下の場合の額で点を付け、収入がいちばん多い場合の額も並べて出します。料金表が見つからなかった施設は、月額を「情報なし」としています。</li>
+      <li>広告や掲載料はなく、施設からの依頼で順位が変わることはありません。</li>
+    </ul>
+    <h3 id="kimeHow">5つの点の付け方</h3>
+    <ul>
+      <li><b>地域</b>：探す場所の中心で100点、範囲の端で50点。範囲の1.5倍の距離までは候補に残し、遠いほど0点に近づきます。</li>
+      <li><b>費用</b>：月額の目安が予算の8割以下なら100点、予算ちょうどで80点、予算の1.2倍で0点。予算を入れないときは、候補の中で安いほど高い点です。</li>
+      <li><b>介護度</b>：入居者のうち、要介護度が近い方（前後1段階まで）の割合。7割以上なら100点です。</li>
+      <li><b>医療</b>：選んだ医療に対応していれば100点、対応していないものが1つでもあれば0点。施設に確認が要るものは半分に数えます。医療を選ばないときはどの施設も100点なので、順位は変わりません。</li>
+      <li><b>介護の質</b>：施設が「実施している」と答えた取り組み（利用者の権利を守る取り組み、事故や感染症への備え、職員の研修など）の割合と、職員の体制（職員1人当たりの利用者数、介護福祉士の割合、経験5年以上の割合、退職の少なさ）を、同じ種類の施設どうしで比べた順位です。真ん中くらいなら50点、上位ほど100点に近くなります。</li>
+      <li>情報が公表されていない項目は50点として数えます。</li>
+    </ul>
+    <h3 id="kimeQ">「介護の質」の点について</h3>
+    <p>介護サービス情報公表システムの「運営状況」で、施設が「実施している」と記入したチェック項目の割合と、職員の体制（職員1人当たりの利用者数、介護福祉士の割合、経験5年以上の割合、退職の少なさ）を、このサイトで扱うすべての<span class="punit">県</span>の同じ種類の施設の中で比べた順位です。順位を0〜100点に直しており、真ん中くらいの施設は50点ほど、上位ほど100点に近くなります。施設の自己申告にもとづくもので、実際のケアの良し悪しを直接はかったものではありません。見学や面談で確かめてください。</p>
+    <h3 id="reviews">専門職の評価について</h3>
+    <p>ケアマネジャー、病院の相談員、地域包括支援センターの職員など、仕事で施設に関わった方から、フォームで評価を受け付けています。運営者がすべての回答に目を通し、所属する事業所を確かめたうえで、同じ施設に3件以上集まったときだけ、項目ごとの平均と数えた結果を載せます。一人ひとりの回答や自由記述はそのまま載せません。関わった時期が3年より前の回答は集計しません。</p>
+    <p>人の名前など個人が分かること、確かめられない断定、伝え聞いた話、施設の関係者による回答は載せません。評価はおすすめの点数や順位には使っていません。</p>
+    <p>施設の方からの訂正・削除のお申し出や、「施設からのひとこと」の掲載のご希望は、下の連絡先までお知らせください。お申し出を受けた施設の評価は、内容を確かめるあいだ表示を止めます。</p>
+    <p class="small">このサイトの作り手については、「<a href="#unei">運営者について</a>」をご覧ください。</p>
+  </div>
+</dialog>
+
 <dialog class="chui" id="chui" aria-labelledby="chuiH">
-  <div class="hd"><h2 id="chuiH">ご注意・データについて</h2><button class="chip" type="button" id="chuiClose">閉じる</button></div>
+  <div class="hd"><h2 id="chuiH">ご注意・データについて</h2><button class="chip" type="button" id="chuiClose" data-close>閉じる</button></div>
   <div class="bd">
     <nav class="toc" aria-label="このページの中"><a href="#chuiAll">全体のご注意</a><a href="#chuiPref"><span class="punit">県</span>ごとのご注意</a><a href="#chuiSrc">データの出所</a></nav>
     <h3 id="chuiAll">全体のご注意</h3>
@@ -632,6 +675,7 @@ function addCenters(facs) {
 let runSeq = 0;
 function run() {
   if (!D) return;
+  syncMore();
   const need = neededPrefs(), seq = ++runSeq;
   if (need.some(s => !loaded[s] || !loaded[s].done)) {
     $('headline').textContent = '読み込み中…';
@@ -844,9 +888,25 @@ const openChui = (pref) => {
 };
 const closeChui = () => { if ($('chui').open) $('chui').close(); };
 $('chui').addEventListener('close', () => { if (location.hash === '#chui') history.replaceState(null, '', location.pathname + location.search); });
-$('chuiClose').addEventListener('click', closeChui);
-$('chui').addEventListener('click', e => { if (e.target === $('chui')) closeChui();   // 外側（暗い所）を押したら閉じる
-  const a = e.target.closest('.toc a'); if (a) { e.preventDefault(); $(a.getAttribute('href').slice(1)).scrollIntoView({block: 'start', behavior: 'smooth'}); } });
+// 「並び順の決め方」：見出しの下、条件の欄、このサイトについての中のリンクから開く（#kime で直接も開ける）
+const openKime = (to) => {
+  const box = $('kime'); if ($('chui').open) $('chui').close();
+  if (!box.open) box.showModal();
+  box.querySelector('.bd').scrollTop = 0; box.scrollTop = 0;
+  if (to && $(to)) $(to).scrollIntoView({block: 'start'});
+  if (location.hash !== '#kime') history.replaceState(null, '', '#kime');
+};
+$('kime').addEventListener('close', () => { if (location.hash === '#kime') history.replaceState(null, '', location.pathname + location.search); });
+['chui', 'kime'].forEach(id => $(id).addEventListener('click', e => { const box = $(id);
+  if (e.target === box || e.target.closest('[data-close]')) { box.close(); return; }   // 外側（暗い所）か「閉じる」を押したら閉じる
+  const a = e.target.closest('.toc a'); if (a) { e.preventDefault(); $(a.getAttribute('href').slice(1)).scrollIntoView({block: 'start', behavior: 'smooth'}); return; }
+  const u = e.target.closest('a[href="#unei"]'); if (u) { e.preventDefault(); box.close(); $('unei').scrollIntoView({block: 'start'}); } }));
+document.addEventListener('click', e => { const a = e.target.closest('a[href="#kime"], a[href="#reviews"]'); if (!a || a.closest('#kime')) return; e.preventDefault(); openKime(a.getAttribute('href') === '#reviews' ? 'reviews' : a.dataset.to); });
+$('goMap').addEventListener('click', () => { setPickMode(true); $('mapwrap').scrollIntoView({behavior: 'smooth', block: 'center'}); });
+// くわしい条件：広い画面では開いておく。たたんでいるときは、いま選んでいるものを見出しに出す
+if (matchMedia('(min-width:960px)').matches) $('moreBox').open = true;
+const syncMore = () => { const n = RE.NEEDS.filter((x, i) => $('need' + i).checked).length, w = RE.CONDS.filter(c => (U.重視[c] || 1) > 1).length;
+  $('moreNow').textContent = '（' + ['医療' + (n ? n + 'つ' : 'なし'), '重視' + (w ? w + 'つ' : 'なし')].concat(hidden.size ? ['出さない種類' + hidden.size + 'つ'] : []).join('・') + '）'; };
 document.addEventListener('click', e => { const a = e.target.closest('a[href="#chui"]'); if (!a) return; e.preventDefault(); openChui(a.dataset.pref); });
 const ymd = d => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日');
 fetch('prefs.json').then(r => r.json()).then(m => {
@@ -857,8 +917,7 @@ fetch('prefs.json').then(r => r.json()).then(m => {
   document.querySelectorAll('.punit').forEach(e => e.textContent = unit);
   $('outNote').hidden = !(m.outside || []).length;      // 扱っていない県が近くにあるときだけ出す
   // 対象の県の書き方：10までは名前を並べる。それより多いときは数だけ（名前は「探す場所」の欄と「このサイトについて」で分かる）。47そろえば「全国」
-  $('covered').textContent = ALL ? '全国の47都道府県が対象です。' : N > 10 ? N + unit + 'が対象です（「探す場所の' + unit + '」の欄で選べます）。'
-    : bare.join('・') + 'の' + (N > 1 ? N + unit : '施設') + 'が対象です。';
+  $('covered').textContent = (ALL ? '全国の47都道府県' : N > 10 ? '対象の' + N + unit : bare.join('・')) + 'の' + m.prefs.reduce((a, p) => a + p.count, 0).toLocaleString('ja-JP') + '件から、';
   document.title = '介護施設さがし（' + (ALL ? '全国' : N <= 8 ? bare.join('・') : N + unit) + '）';
   $('aboutArea').textContent = ALL ? '全国' : names.join('・');
   $('aboutCount').textContent = m.prefs.reduce((a, p) => a + p.count, 0).toLocaleString('ja-JP');
@@ -879,7 +938,7 @@ fetch('prefs.json').then(r => r.json()).then(m => {
   const first = m.prefs.find(p => p.slug === q) || m.prefs.find(p => p.name === '三重県') || m.prefs[0];
   $('spref').value = first.name;
   syncTune(); renderPresets(); applyPreset(START); run();
-  if (location.hash === '#chui') openChui();
+  if (location.hash === '#chui') openChui(); else if (location.hash === '#kime') openKime();
   REVP.then(d => { if (d && d.facs) { REV = d; run(); } });
 }).catch(() => { $('headline').textContent = '施設データを読み込めませんでした'; });
 }
