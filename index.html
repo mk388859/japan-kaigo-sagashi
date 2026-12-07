@@ -22,6 +22,25 @@ a{color:var(--mag)}
 .top{padding:22px max(4vw,16px,env(safe-area-inset-right,0px)) 14px max(4vw,16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;border-bottom:1px solid var(--line)}
 h1{font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:-.01em;margin:0}
 .top p{margin:0;color:var(--mute);font-size:14px}
+.toplink{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;border:1px solid var(--brown);border-radius:999px;padding:6px 14px;min-height:36px;text-decoration:none;color:var(--brown);background:var(--panel)}
+.toplink:hover{background:color-mix(in srgb,var(--brown) 12%,var(--panel))}
+.toplink i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--brown);color:#fff;font:700 12px/1 sans-serif}
+@media(max-width:600px){.toplink{order:-1;margin-left:auto;padding:4px 12px;font-size:13px}}
+.chui{border:1px solid var(--line);border-radius:12px;padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 8px 30px rgb(0 0 0/.3)}
+.chui::backdrop{background:rgb(0 0 0/.45)}
+.chui .hd{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;background:var(--panel);border-bottom:1px solid var(--line);padding:12px 18px}
+.chui .hd h2{font-size:19px;margin:0;flex:1}
+.chui .bd{padding:4px 18px 20px;font-size:15px}
+.chui h3{font-size:16px;margin:18px 0 6px}
+.chui ul{margin:0;padding-left:1.2em}.chui li+li{margin-top:6px}
+.chui .toc{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.chui .toc a{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;text-decoration:none}
+.chui details{border-top:1px solid var(--line);padding:8px 0 4px;margin:0;scroll-margin-top:72px}
+.chui h3{scroll-margin-top:72px}
+.chui details summary{cursor:pointer;font-weight:700}
+.chui details[data-now] summary::after{content:"（いま探している所）";font-weight:400;font-size:13px;color:var(--brown);margin-left:6px}
+.chui details>div{margin:6px 0 4px;font-size:14px}
+.pnote a.go{font-weight:700;white-space:nowrap}
 .badge{font-size:13px;border:1px solid var(--brown);color:var(--brown);border-radius:4px;padding:1px 8px}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:18px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px))}
 /* side panel */
@@ -174,6 +193,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
 <header class="top">
   <h1 id="siteTitle">介護施設さがし</h1>
   <span class="badge">試行版</span>
+  <a class="toplink" href="#chui" id="chuiLink" aria-haspopup="dialog"><i aria-hidden="true">!</i>ご注意・データについて</a>
   <p><b id="covered"></b>地域・費用・介護度・医療・介護の質の5つで、入れる施設を点数順に並べます。</p>
 </header>
 
@@ -262,23 +282,8 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
       </ul>
       <h3>「介護の質」の点について</h3>
       <p>介護サービス情報公表システムの「運営状況」で、施設が「実施している」と記入したチェック項目の割合と、職員の体制（職員1人当たりの利用者数、介護福祉士の割合、経験5年以上の割合、退職の少なさ）を、このサイトで扱うすべての<span class="punit">県</span>の同じ種類の施設の中で比べた順位です。順位を0〜100点に直しており、真ん中くらいの施設は50点ほど、上位ほど100点に近くなります。施設の自己申告にもとづくもので、実際のケアの良し悪しを直接はかったものではありません。見学や面談で確かめてください。</p>
-      <h3>ご注意</h3>
-      <ul id="cautions">
-        <li>月額は公表データから計算した目安です。介護保険の自己負担は令和8年6月からの単位数と加算で概算しています。医療費、おむつ代、日用品などは含みません。実際の費用は施設に確認してください。</li>
-        <li>入居できるか、空きがあるかは施設に確認してください。「空きの目安」は、施設が公表システムに記入した時点の定員と入居者の数の差で、いまの空きではありません（記入から2年以上たった施設とサービス付き高齢者向け住宅は出していません）。距離は直線距離です。公表データの位置が誤っているか空欄の施設は、同じ町名など近くのほかの事業所の位置から推定し、「距離はおおよそ」と表示しています。</li>
-        <li>施設の情報は、施設が公表システムに記入した内容です。記入の誤りや古い情報が含まれることがあります。各施設の「公表日」をご確認ください。公表システムに情報がない施設（新しい施設や、一部の有料老人ホームなど）は、このサイトに載っていないことがあります。</li>
-        <li id="outNote" hidden>対象でない<span class="punit">県</span>の施設は、探す範囲に入っていても候補に出ません。探す範囲がかかるときは、条件の欄の下でお知らせします。</li>
-        <li>入力した条件はお使いの端末の中だけで計算し、どこにも送信・保存しません。</li>
-      </ul>
-      <h3>データの出所</h3>
-      <ul>
-        <li>厚生労働省「<a href="https://www.kaigokensaku.mhlw.go.jp/" target="_blank" rel="noopener">介護サービス情報公表システム</a>」<span id="srcPrefs">各県</span>の事業所の詳細・運営状況、有料老人ホームとサービス付き高齢者向け住宅の一覧（<span id="srcDates">2026年11月30日</span>取得）。このサイトでは、公表された情報をもとに独自に計算・加工しています。</li>
-        <li>施設の一覧（三重県以外）、市区町村の一覧、位置の誤りを補うための事業所の位置：厚生労働省「介護サービス情報公表システム」から抽出したデータ（<a href="https://www.mhlw.go.jp/stf/kaigo-kouhyou_opendata.html" target="_blank" rel="noopener">オープンデータ</a>、令和8年7月9日版、CC BY 4.0）を加工して作成。</li>
-        <li>食費・居住費の基準額と負担限度額、介護報酬の単位数・加算率：厚生労働省の公表資料（令和8年度）。</li>
-        <li>「駅名で探す」の駅の名前・路線・位置：国土交通省「<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html" target="_blank" rel="noopener">国土数値情報（鉄道データ）</a>」令和7年度版（CC BY 4.0）を加工して作成。駅の市区町村は、近くの介護事業所の所在地から推定したものです。</li>
-        <li>三重県のケアハウス（介護付きでないもの）：三重県「軽費老人ホーム一覧」（令和8年8月1日現在）と、各施設のサイトの料金表（2026年12月3日に確認。料金表の時点は施設ごとに「費用の注意」に記載）。位置は国土地理院の住所検索で求めました。</li>
-        <li>サービス付き高齢者向け住宅の詳しい登録情報は、各住宅の「サ高住の登録情報」から国土交通省の<a href="https://www.satsuki-jutaku.mlit.go.jp/" target="_blank" rel="noopener">サービス付き高齢者向け住宅情報提供システム</a>でご覧ください。</li>
-      </ul>
+      <h3>ご注意とデータの出所</h3>
+      <p>月額や空きの目安についての注意、このサイトに載っていない施設がある<span class="punit">県</span>のお知らせ、データの出所は、ページ右上の「<a href="#chui" class="chuiOpen">ご注意・データについて</a>」にまとめています。</p>
       <h3 id="reviews">専門職の評価について</h3>
       <p>ケアマネジャー、病院の相談員、地域包括支援センターの職員など、仕事で施設に関わった方から、フォームで評価を受け付けています。運営者がすべての回答に目を通し、所属する事業所を確かめたうえで、同じ施設に3件以上集まったときだけ、項目ごとの平均と数えた結果を載せます。一人ひとりの回答や自由記述はそのまま載せません。関わった時期が3年より前の回答は集計しません。</p>
       <p>人の名前など個人が分かること、確かめられない断定、伝え聞いた話、施設の関係者による回答は載せません。評価はおすすめの点数や順位には使っていません。</p>
@@ -288,6 +293,33 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
     </section>
   </main>
 </div>
+
+<dialog class="chui" id="chui" aria-labelledby="chuiH">
+  <div class="hd"><h2 id="chuiH">ご注意・データについて</h2><button class="chip" type="button" id="chuiClose">閉じる</button></div>
+  <div class="bd">
+    <nav class="toc" aria-label="このページの中"><a href="#chuiAll">全体のご注意</a><a href="#chuiPref"><span class="punit">県</span>ごとのご注意</a><a href="#chuiSrc">データの出所</a></nav>
+    <h3 id="chuiAll">全体のご注意</h3>
+    <ul id="cautions">
+      <li>月額は公表データから計算した目安です。介護保険の自己負担は令和8年6月からの単位数と加算で概算しています。医療費、おむつ代、日用品などは含みません。実際の費用は施設に確認してください。</li>
+      <li>入居できるか、空きがあるかは施設に確認してください。「空きの目安」は、施設が公表システムに記入した時点の定員と入居者の数の差で、いまの空きではありません（記入から2年以上たった施設とサービス付き高齢者向け住宅は出していません）。距離は直線距離です。公表データの位置が誤っているか空欄の施設は、同じ町名など近くのほかの事業所の位置から推定し、「距離はおおよそ」と表示しています。</li>
+      <li>施設の情報は、施設が公表システムに記入した内容です。記入の誤りや古い情報が含まれることがあります。各施設の「公表日」をご確認ください。公表システムに情報がない施設（新しい施設や、一部の有料老人ホームなど）は、このサイトに載っていないことがあります。</li>
+      <li id="outNote" hidden>対象でない<span class="punit">県</span>の施設は、探す範囲に入っていても候補に出ません。探す範囲がかかるときは、条件の欄の下でお知らせします。</li>
+      <li>入力した条件はお使いの端末の中だけで計算し、どこにも送信・保存しません。</li>
+    </ul>
+    <h3 id="chuiPref"><span class="punit">県</span>ごとのご注意</h3>
+    <p class="small" id="prefNoteHelp" style="margin:0 0 6px"></p>
+    <div id="prefNoteList"></div>
+    <h3 id="chuiSrc">データの出所</h3>
+    <ul>
+      <li>厚生労働省「<a href="https://www.kaigokensaku.mhlw.go.jp/" target="_blank" rel="noopener">介護サービス情報公表システム</a>」<span id="srcPrefs">各県</span>の事業所の詳細・運営状況、有料老人ホームとサービス付き高齢者向け住宅の一覧（<span id="srcDates">2026年11月30日</span>取得）。このサイトでは、公表された情報をもとに独自に計算・加工しています。</li>
+      <li>施設の一覧（三重県以外）、市区町村の一覧、位置の誤りを補うための事業所の位置：厚生労働省「介護サービス情報公表システム」から抽出したデータ（<a href="https://www.mhlw.go.jp/stf/kaigo-kouhyou_opendata.html" target="_blank" rel="noopener">オープンデータ</a>、令和8年7月9日版、CC BY 4.0）を加工して作成。</li>
+      <li>食費・居住費の基準額と負担限度額、介護報酬の単位数・加算率：厚生労働省の公表資料（令和8年度）。</li>
+      <li>「駅名で探す」の駅の名前・路線・位置：国土交通省「<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html" target="_blank" rel="noopener">国土数値情報（鉄道データ）</a>」令和7年度版（CC BY 4.0）を加工して作成。駅の市区町村は、近くの介護事業所の所在地から推定したものです。</li>
+      <li>三重県のケアハウス（介護付きでないもの）：三重県「軽費老人ホーム一覧」（令和8年8月1日現在）と、各施設のサイトの料金表（2026年12月3日に確認。料金表の時点は施設ごとに「費用の注意」に記載）。位置は国土地理院の住所検索で求めました。</li>
+      <li>サービス付き高齢者向け住宅の詳しい登録情報は、各住宅の「サ高住の登録情報」から国土交通省の<a href="https://www.satsuki-jutaku.mlit.go.jp/" target="_blank" rel="noopener">サービス付き高齢者向け住宅情報提供システム</a>でご覧ください。</li>
+    </ul>
+  </div>
+</dialog>
 
 <link rel="stylesheet" href="leaflet.css">
 <script src="leaflet.js"></script>
@@ -636,7 +668,7 @@ function run() {
   // 探す範囲が、このサイトでまだ扱っていない県にかかるとき（prefs.json の outside：扱っていない近くの県の、介護の事業所がある0.05度の升目）
   const outs = (META.outside || []).filter(o => { for (let i = 0; i < o.cells.length; i += 2) if (RE.km(b.緯度, b.経度, o.cells[i] / 20, o.cells[i + 1] / 20) <= reach) return true; return false; }).map(o => o.name).join('・');
   $('prefNotes').hidden = !pn.length && !outs;
-  $('prefNotes').innerHTML = pn.map(p => `<div>${noteHtml(p.note)}</div>`).join('') +
+  $('prefNotes').innerHTML = (pn.length ? `<div>${esc(pn.map(p => p.name).join('・'))}には、このサイトの候補に入っていない施設などについてのご注意があります。<a href="#chui" class="go" data-pref="${esc((pn.find(p => p.name === $('spref').value) || pn[0]).name)}">ご注意を読む</a></div>` : '') +
     (outs ? `<div>探す範囲が${esc(outs)}にかかっています。${esc(outs)}の施設は、このサイトにまだ載せていないため、候補に出ません。</div>` : '');
   const cnt = {}; r.out.forEach(o => cnt[o.f.g] = (cnt[o.f.g] || 0) + 1);
   document.querySelectorAll('#types [data-g]').forEach(x => x.textContent = GSHORT[x.dataset.g] + ' ' + (cnt[x.dataset.g] || 0));
@@ -799,6 +831,23 @@ $('reset').addEventListener('click', () => { P = Object.assign({}, RE.DEF); $('s
 
 if (/tune/.test(location.hash + location.search)) $('tuneBox').hidden = false;
 $('gores').addEventListener('click', () => $('results').scrollIntoView({behavior:'smooth'}));
+// 「ご注意・データについて」：右上のリンク、このサイトについての中のリンク、結果の上のお知らせから開く。開くときは、いま探している県の項目を先頭にして開く
+const openChui = (pref) => {
+  const box = $('chui'), sel = pref || $('spref').value;
+  box.querySelectorAll('#prefNoteList details').forEach(d => { const now = d.dataset.pref === sel; d.open = now; if (now) d.dataset.now = ''; else delete d.dataset.now; });
+  const cur = box.querySelector('#prefNoteList details[data-now]'); if (cur) $('prefNoteList').prepend(cur);
+  if (!box.open) box.showModal();
+  const tgt = pref && cur ? cur : null;
+  box.querySelector('.bd').scrollTop = 0; box.scrollTop = 0;
+  if (tgt) tgt.scrollIntoView({block: 'start'});
+  if (location.hash !== '#chui') history.replaceState(null, '', '#chui');
+};
+const closeChui = () => { if ($('chui').open) $('chui').close(); };
+$('chui').addEventListener('close', () => { if (location.hash === '#chui') history.replaceState(null, '', location.pathname + location.search); });
+$('chuiClose').addEventListener('click', closeChui);
+$('chui').addEventListener('click', e => { if (e.target === $('chui')) closeChui();   // 外側（暗い所）を押したら閉じる
+  const a = e.target.closest('.toc a'); if (a) { e.preventDefault(); $(a.getAttribute('href').slice(1)).scrollIntoView({block: 'start', behavior: 'smooth'}); } });
+document.addEventListener('click', e => { const a = e.target.closest('a[href="#chui"]'); if (!a) return; e.preventDefault(); openChui(a.dataset.pref); });
 const ymd = d => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日');
 fetch('prefs.json').then(r => r.json()).then(m => {
   META = m; D = {meta: m, facs: []};
@@ -820,7 +869,9 @@ fetch('prefs.json').then(r => r.json()).then(m => {
   // 取得日：3通りまでは県の名前と日付を並べる。それより多いときは、いちばん早い日からいちばん遅い日まで
   if (ds.length) $('srcDates').textContent = ds.length === 1 ? ymd(ds[0]) : ds.length <= 3 ? ds.map(d => byDate[d].join('・') + 'は' + ymd(d)).join('、')
     : ymd(ds[0]) + 'から' + ymd(ds[ds.length - 1]) + 'にかけて';
-  m.prefs.filter(p => p.note).forEach(p => $('cautions').insertAdjacentHTML('beforeend', `<li>${noteHtml(p.note)}</li>`));
+  const withNote = m.prefs.filter(p => p.note);
+  $('prefNoteHelp').textContent = withNote.length ? `${withNote.length}の${unit}にご注意があります（主に、国の公表システムに載っていない住宅型有料老人ホームのこと）。ここにない${unit}は、とくにありません。` : `とくにありません。`;
+  $('prefNoteList').innerHTML = withNote.map(p => `<details data-pref="${esc(p.name)}"><summary>${esc(p.name)}</summary><div>${noteHtml(p.note)}</div></details>`).join('');
   const opts = m.prefs.map(p => `<option>${esc(p.name)}</option>`).join('');
   $('spref').innerHTML = opts; $('pref').innerHTML = opts;
   // 最初に開く県：アドレスの ?pref=（県の略称 例 aichi）、なければ三重県
@@ -828,6 +879,7 @@ fetch('prefs.json').then(r => r.json()).then(m => {
   const first = m.prefs.find(p => p.slug === q) || m.prefs.find(p => p.name === '三重県') || m.prefs[0];
   $('spref').value = first.name;
   syncTune(); renderPresets(); applyPreset(START); run();
+  if (location.hash === '#chui') openChui();
   REVP.then(d => { if (d && d.facs) { REV = d; run(); } });
 }).catch(() => { $('headline').textContent = '施設データを読み込めませんでした'; });
 }
