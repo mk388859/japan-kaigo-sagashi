@@ -216,7 +216,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
   <span class="badge">試行版</span>
   <a class="toplink" href="#chui" id="chuiLink" aria-haspopup="dialog"><i aria-hidden="true">!</i>ご注意・データについて</a>
   <ul class="lead">
-    <li><b id="covered"></b>条件に合って<b>入れる施設だけ</b>を、点数の高い順に並べます。</li>
+    <li><b id="covered">全国の47都道府県の51,578件から、</b>条件に合って<b>入れる施設だけ</b>を、点数の高い順に並べます。</li>
     <li>点は、地域・費用・介護度・医療・介護の質の5つで付けます。</li>
     <li>施設からの掲載料はなく、広告や施設からの依頼で順位が変わることはありません。</li>
   </ul>
@@ -229,7 +229,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
 <div class="wrap">
   <aside class="side" aria-label="条件">
     <div class="row">
-      <label class="f">探す場所の<span class="punit">県</span><select id="spref"></select></label>
+      <label class="f">探す場所の<span class="punit">都道府県</span><select id="spref"></select></label>
       <label class="f">範囲<select id="radius"><option value="5">5km</option><option value="10">10km</option><option value="15">15km</option><option value="20">20km</option><option value="30">30km</option></select></label>
     </div>
     <label class="f">探す場所の中心<select id="base"></select></label>
@@ -237,7 +237,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
     <button class="chip pickbtn" id="pickMap" type="button" aria-pressed="false">地図で場所を選ぶ</button>
     <p class="small" style="margin:0 0 12px">一覧にない場所は、地図を押してそこを中心にできます。</p>
     <div class="row" style="margin-bottom:4px">
-      <label class="f">住民票のある<span class="punit">県</span><select id="pref"></select></label>
+      <label class="f">住民票のある<span class="punit">都道府県</span><select id="pref"></select></label>
       <label class="f">住民票のある市町村<select id="city"></select></label>
     </div>
     <p class="small" style="margin:0 0 12px">グループホームなど、その市町村に住む方だけが入れる施設の判定に使います。</p>
@@ -295,26 +295,17 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
     <details id="dropBox"><summary>入れないため外した施設</summary><ul class="drop" id="drops"></ul></details>
     <section class="about" id="about" aria-labelledby="aboutH">
       <h2 id="aboutH">このサイトについて</h2>
-      <p><span id="aboutArea">対象の県</span>の介護施設・高齢者向け住宅（特養、老健、介護医療院、グループホーム、介護付きホーム、住宅型有料老人ホーム、サービス付き高齢者向け住宅、三重県のケアハウス）<span id="aboutCount"></span>件から、入力した条件で入れる施設を選び、点数の高い順に並べます。一覧は月額の安い順や近い順にも並べ替えられます（点数は変わりません）。探す範囲が県境をまたぐときは、隣の<span class="punit">県</span>の施設も候補に入ります。施設探しの最初の手がかりとしてお使いください。</p>
-      <p>入れない施設の外し方、5つの点の付け方、「介護の質」の点の意味は「<a href="#kime">並び順の決め方</a>」にまとめています。</p>
-      <p>はじめて施設を探す方は「<a href="guide.html">介護施設の選び方ガイド</a>」（種類の違い、費用の見方、見学で確かめたいこと）もどうぞ。</p>
-      <h3>ご注意とデータの出所</h3>
-      <p>月額や空きの目安についての注意、このサイトに載っていない施設がある<span class="punit">県</span>のお知らせ、データの出所は、ページ右上の「<a href="#chui" class="chuiOpen">ご注意・データについて</a>」にまとめています。</p>
+      <p><span id="aboutArea">全国</span>の介護施設・高齢者向け住宅（特養、老健、グループホーム、有料老人ホーム、サービス付き高齢者向け住宅など）<span id="aboutCount">51,578</span>件から、条件に合って入れる施設を点数の高い順に並べます。施設探しの最初の手がかりとしてお使いください。</p>
+      <p>点の付け方は「<a href="#kime">並び順の決め方</a>」、種類や費用の見方は「<a href="guide.html">介護施設の選び方ガイド</a>」、注意とデータの出所は右上の「<a href="#chui" class="chuiOpen">ご注意・データについて</a>」にあります。</p>
       <h3 id="unei">運営者について</h3>
       <div class="unei">
         <p class="who">角谷 正志（かどや まさし）</p>
-        <p>滋賀大学大学院データサイエンス研究科で、介護施設のケアの質を研究しています。国が公表している全国の介護施設のデータを分析するのが本業で、このサイトも同じ公開データをもとに、個人で作っています。</p>
-        <p class="small">大学や研究室が運営するものではありません。点の付け方は、すべて「<a href="#kime">並び順の決め方</a>」に公開しています。</p>
+        <p>滋賀大学大学院データサイエンス研究科で、介護施設のケアの質を研究しています。このサイトは国の公開データをもとに個人で作っており、大学や研究室が運営するものではありません。</p>
       </div>
       <h3 id="privacy">広告とプライバシー</h3>
-      <p class="small">くわしくは「<a href="privacy.html">プライバシーポリシー</a>」をご覧ください。</p>
-      <p>入力した条件は、お使いの端末の中だけで計算に使い、運営者には送られません。運営者は Cookie やアクセス解析で情報を集めていません（広告の配信のため、Google が Cookie を使います）。地図の画像は国土地理院、文字の形（フォント）は Google Fonts から読み込みます。</p>
-      <div id="adPolicy" hidden>
-        <p>運営の費用にあてるため、第三者配信の広告サービス「Google アドセンス」を使っています。広告は「広告」と書いた枠にだけ出し、施設の点数や並び順には一切関係しません。介護施設・介護事業者の広告は、できるだけ出ないよう設定しています。</p>
-        <p>Google などの広告配信事業者は、Cookie を使って、このサイトや他のサイトへのアクセス情報をもとに広告を出すことがあります。パーソナライズ広告は <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google の広告設定</a>で無効にできます（<a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info</a> でも、他の配信事業者の Cookie を無効にできます）。Google による情報の扱いは「<a href="https://policies.google.com/technologies/ads?hl=ja" target="_blank" rel="noopener">広告に関する Google のポリシー</a>」をご覧ください。</p>
-      </div>
+      <p>入力した条件は端末の中だけで計算し、運営者には送られません。<span id="adPolicy" hidden>広告（Google アドセンス）は「広告」と書いた枠にだけ出し、施設の点数や並び順には関係しません。</span>外部への送信（広告の Cookie、地図、フォント）は「<a href="privacy.html">プライバシーポリシー</a>」にまとめています。</p>
       <h3>お問い合わせ</h3>
-      <p id="contact">情報の誤りのお知らせ・お問い合わせ・施設の方からのお申し出：<a href="mailto:mkadoya1918@gmail.com">mkadoya1918@gmail.com</a></p>
+      <p id="contact">情報の誤り・お問い合わせ・施設の方からのお申し出：<a href="mailto:mkadoya1918@gmail.com">mkadoya1918@gmail.com</a></p>
       <p class="small">ページ：<a href="guide.html">施設の選び方</a> ・ <a href="method.html">点数の付け方</a> ・ <a href="about.html">運営者・お問い合わせ</a> ・ <a href="privacy.html">プライバシーポリシー</a></p>
       <div class="adbox" id="ad2" hidden><span class="adlab">広告</span></div>
     </section>
@@ -328,6 +319,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
     <h3 id="kimeOrder">並べ方</h3>
     <ul>
       <li>まず、制度上入れない施設を外します（例：特養は原則要介護3以上、グループホームは認知症の診断があり同じ市町村に住民票がある方、施設が書いている入居対象に合わない有料老人ホーム）。</li>
+      <li>探す範囲が県境をまたぐときは、隣の<span class="punit">都道府県</span>の施設も候補に入ります。一覧は月額の安い順や近い順にも並べ替えられます（点数は変わりません）。</li>
       <li>残った施設に、地域（距離）・費用（予算との比べ）・介護度（同じくらいの要介護度の入居者の割合）・医療（必要な医療に対応しているか）・介護の質の5つで0〜100点を付け、「重視」は2倍、「とても重視」は3倍にして平均します。「重視」「とても重視」は総合点での比重を変えるだけで、施設を外す条件ではありません。</li>
       <li>「個室を希望する」を選ぶと、特養・老健・介護医療院・住宅型有料老人ホームのうち相部屋（多床室）しかない施設を外し、費用は個室の料金で計算します。特養・老健・介護医療院で、個室にかかる特別な室料（居住費とは別にかかる額）が部屋の種類ごとに公表されているときは、その額も足します。全室が個室で、どの部屋にも特別な室料がかかる施設は、個室を希望しないときの費用にも、その額を足しています。一部の部屋だけにかかる室料や、部屋の種類が書かれていない室料は足さずに、注意書きに出しています。グループホーム・介護付きホーム・サービス付き高齢者向け住宅は外さないので、部屋の種類は施設に確認してください。</li>
       <li>情報が公表されていない項目は50点とし、「情報なし」と表示します。住宅型有料老人ホームとサービス付き高齢者向け住宅は、介護の質の情報が公表の対象外のため、質は「情報なし」です。介護付きでないケアハウスも、介護の質・入居者の要介護度・医療の体制は「情報なし」です。</li>
@@ -344,7 +336,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
       <li>情報が公表されていない項目は50点として数えます。</li>
     </ul>
     <h3 id="kimeQ">「介護の質」の点について</h3>
-    <p>介護サービス情報公表システムの「運営状況」で、施設が「実施している」と記入したチェック項目の割合と、職員の体制（職員1人当たりの利用者数、介護福祉士の割合、経験5年以上の割合、退職の少なさ）を、このサイトで扱うすべての<span class="punit">県</span>の同じ種類の施設の中で比べた順位です。順位を0〜100点に直しており、真ん中くらいの施設は50点ほど、上位ほど100点に近くなります。施設の自己申告にもとづくもので、実際のケアの良し悪しを直接はかったものではありません。見学や面談で確かめてください。</p>
+    <p>介護サービス情報公表システムの「運営状況」で、施設が「実施している」と記入したチェック項目の割合と、職員の体制（職員1人当たりの利用者数、介護福祉士の割合、経験5年以上の割合、退職の少なさ）を、このサイトで扱うすべての<span class="punit">都道府県</span>の同じ種類の施設の中で比べた順位です。順位を0〜100点に直しており、真ん中くらいの施設は50点ほど、上位ほど100点に近くなります。施設の自己申告にもとづくもので、実際のケアの良し悪しを直接はかったものではありません。見学や面談で確かめてください。</p>
     <h3 id="reviews">専門職の評価について</h3>
     <p>ケアマネジャー、病院の相談員、地域包括支援センターの職員など、仕事で施設に関わった方から評価を受け付けています。評価を書けるのは、<a href="expert.html">専門職の登録</a>をして、運営者が所属する事業所に電話で在籍を確かめた方だけです。運営者がすべての回答に目を通し、同じ施設に3件以上集まったときだけ、項目ごとの平均と数えた結果を載せます。一人ひとりの回答や自由記述はそのまま載せません。関わった時期が3年より前の回答は集計しません。</p>
     <p>人の名前など個人が分かること、確かめられない断定、伝え聞いた話、施設の関係者による回答は載せません。評価はおすすめの点数や順位には使っていません。</p>
@@ -357,21 +349,21 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
 <dialog class="chui" id="chui" aria-labelledby="chuiH">
   <div class="hd"><h2 id="chuiH">ご注意・データについて</h2><button class="chip" type="button" id="chuiClose" data-close>閉じる</button></div>
   <div class="bd">
-    <nav class="toc" aria-label="このページの中"><a href="#chuiAll">全体のご注意</a><a href="#chuiPref"><span class="punit">県</span>ごとのご注意</a><a href="#chuiSrc">データの出所</a></nav>
+    <nav class="toc" aria-label="このページの中"><a href="#chuiAll">全体のご注意</a><a href="#chuiPref"><span class="punit">都道府県</span>ごとのご注意</a><a href="#chuiSrc">データの出所</a></nav>
     <h3 id="chuiAll">全体のご注意</h3>
     <ul id="cautions">
       <li>月額は公表データから計算した目安です。介護保険の自己負担は令和8年6月からの単位数と加算で概算しています。医療費、おむつ代、日用品などは含みません。実際の費用は施設に確認してください。</li>
       <li>入居できるか、空きがあるかは施設に確認してください。「空きの目安」は、施設が公表システムに記入した時点の定員と入居者の数の差で、いまの空きではありません（記入から2年以上たった施設とサービス付き高齢者向け住宅は出していません）。距離は直線距離です。公表データの位置が誤っているか空欄の施設は、同じ町名など近くのほかの事業所の位置から推定し、「距離はおおよそ」と表示しています。</li>
       <li>施設の情報は、施設が公表システムに記入した内容です。記入の誤りや古い情報が含まれることがあります。各施設の「公表日」をご確認ください。公表システムに情報がない施設（新しい施設や、一部の有料老人ホームなど）は、このサイトに載っていないことがあります。</li>
-      <li id="outNote" hidden>対象でない<span class="punit">県</span>の施設は、探す範囲に入っていても候補に出ません。探す範囲がかかるときは、条件の欄の下でお知らせします。</li>
+      <li id="outNote" hidden>対象でない<span class="punit">都道府県</span>の施設は、探す範囲に入っていても候補に出ません。探す範囲がかかるときは、条件の欄の下でお知らせします。</li>
       <li>入力した条件はお使いの端末の中だけで計算し、どこにも送信・保存しません。</li>
     </ul>
-    <h3 id="chuiPref"><span class="punit">県</span>ごとのご注意</h3>
+    <h3 id="chuiPref"><span class="punit">都道府県</span>ごとのご注意</h3>
     <p class="small" id="prefNoteHelp" style="margin:0 0 6px"></p>
     <div id="prefNoteList"></div>
     <h3 id="chuiSrc">データの出所</h3>
     <ul>
-      <li>厚生労働省「<a href="https://www.kaigokensaku.mhlw.go.jp/" target="_blank" rel="noopener">介護サービス情報公表システム</a>」<span id="srcPrefs">各県</span>の事業所の詳細・運営状況、有料老人ホームとサービス付き高齢者向け住宅の一覧（<span id="srcDates">2026年11月30日</span>取得）。このサイトでは、公表された情報をもとに独自に計算・加工しています。</li>
+      <li>厚生労働省「<a href="https://www.kaigokensaku.mhlw.go.jp/" target="_blank" rel="noopener">介護サービス情報公表システム</a>」<span id="srcPrefs">全国</span>の事業所の詳細・運営状況、有料老人ホームとサービス付き高齢者向け住宅の一覧（<span id="srcDates">2026年11月30日から2026年12月7日にかけて</span>取得）。このサイトでは、公表された情報をもとに独自に計算・加工しています。</li>
       <li>施設の一覧（三重県以外）、市区町村の一覧、位置の誤りを補うための事業所の位置：厚生労働省「介護サービス情報公表システム」から抽出したデータ（<a href="https://www.mhlw.go.jp/stf/kaigo-kouhyou_opendata.html" target="_blank" rel="noopener">オープンデータ</a>、令和8年7月9日版、CC BY 4.0）を加工して作成。</li>
       <li>食費・居住費の基準額と負担限度額、介護報酬の単位数・加算率：厚生労働省の公表資料（令和8年度）。</li>
       <li>「駅名で探す」の駅の名前・路線・位置：国土交通省「<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html" target="_blank" rel="noopener">国土数値情報（鉄道データ）</a>」令和7年度版（CC BY 4.0）を加工して作成。駅の市区町村は、近くの介護事業所の所在地から推定したものです。</li>
