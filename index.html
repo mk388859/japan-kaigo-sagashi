@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="全国の介護施設・高齢者向け住宅51,578件から、地域・費用・介護度・医療・介護の質の5つで、入れる施設を点数順に並べます。">
 <title>介護施設さがし（全国）</title>
+<meta name="google-adsense-account" content="ca-pub-2163053888135626">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2163053888135626" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -57,6 +59,9 @@ details.more[open]>summary{margin-bottom:10px}
 .unei{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0}
 .unei p{margin:4px 0}
 .unei .who{font-weight:700;font-size:16px}
+.adbox{margin:18px 0;padding:6px 8px 8px;border:1px dashed var(--line);border-radius:10px;min-height:0}
+.adbox .adlab{display:block;font-size:12px;color:var(--mute);margin:0 0 4px}
+.adbox ins{display:block}
 .badge{font-size:13px;border:1px solid var(--brown);color:var(--brown);border-radius:4px;padding:1px 8px}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:18px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px))}
 /* side panel */
@@ -217,7 +222,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
   </ul>
   <div class="first">
     <button class="cta" type="button" id="goMap">地図で探す場所を選ぶ</button>
-    <span class="links"><a href="#kime">並び順の決め方</a><a href="#unei">運営者について</a></span>
+    <span class="links"><a href="#kime">並び順の決め方</a><a href="#unei">運営者について</a><a href="#privacy">広告とプライバシー</a></span>
   </div>
 </header>
 
@@ -286,6 +291,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
     <p class="small vnote" id="vnote" hidden></p>
     <div id="miss"></div>
     <div id="list"></div>
+    <div class="adbox" id="ad1" hidden><span class="adlab">広告（施設の並び順とは関係ありません）</span></div>
     <details id="dropBox"><summary>入れないため外した施設</summary><ul class="drop" id="drops"></ul></details>
     <section class="about" id="about" aria-labelledby="aboutH">
       <h2 id="aboutH">このサイトについて</h2>
@@ -299,8 +305,15 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
         <p>滋賀大学大学院データサイエンス研究科で、介護施設のケアの質を研究しています。国が公表している全国の介護施設のデータを分析するのが本業で、このサイトも同じ公開データをもとに、個人で作っています。</p>
         <p class="small">大学や研究室が運営するものではありません。点の付け方は、すべて「<a href="#kime">並び順の決め方</a>」に公開しています。</p>
       </div>
+      <h3 id="privacy">広告とプライバシー</h3>
+      <p>入力した条件は、お使いの端末の中だけで計算に使い、運営者には送られません。このサイト自身は Cookie を使いません。地図の画像は国土地理院、文字の形（フォント）は Google Fonts から読み込みます。</p>
+      <div id="adPolicy" hidden>
+        <p>運営の費用にあてるため、第三者配信の広告サービス「Google アドセンス」を使っています。広告は「広告」と書いた枠にだけ出し、施設の点数や並び順には一切関係しません。介護施設・介護事業者の広告は、できるだけ出ないよう設定しています。</p>
+        <p>Google などの広告配信事業者は、Cookie を使って、このサイトや他のサイトへのアクセス情報をもとに広告を出すことがあります。パーソナライズ広告は <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google の広告設定</a>で無効にできます（<a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info</a> でも、他の配信事業者の Cookie を無効にできます）。Google による情報の扱いは「<a href="https://policies.google.com/technologies/ads?hl=ja" target="_blank" rel="noopener">広告に関する Google のポリシー</a>」をご覧ください。</p>
+      </div>
       <h3>お問い合わせ</h3>
       <p id="contact">情報の誤りのお知らせ・お問い合わせ・施設の方からのお申し出：<a href="mailto:mkadoya1918@gmail.com">mkadoya1918@gmail.com</a></p>
+      <div class="adbox" id="ad2" hidden><span class="adlab">広告</span></div>
     </section>
   </main>
 </div>
@@ -370,6 +383,9 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
 <script>
 {
 const $ = id => document.getElementById(id);
+// 広告（Google アドセンス）。審査に通ったら、広告ユニットの番号を AD_SLOTS に書く。空の枠は出さない
+const AD_CLIENT = 'ca-pub-2163053888135626';  // アドセンスの番号（head の script と同じ）
+const AD_SLOTS = {ad1: '', ad2: ''}; // 一覧の下、このサイトについての終わり（広告ユニットの番号）
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 県ごとの駅（探す場所の中心の候補と、例の出発点）。市町・区の「中心部」はデータから作る。47都道府県ぶん記入済み（まだ載せていない県の分は使われない）
 const STATIONS = {
@@ -902,6 +918,14 @@ $('kime').addEventListener('close', () => { if (location.hash === '#kime') histo
   const a = e.target.closest('.toc a'); if (a) { e.preventDefault(); $(a.getAttribute('href').slice(1)).scrollIntoView({block: 'start', behavior: 'smooth'}); return; }
   const u = e.target.closest('a[href="#unei"]'); if (u) { e.preventDefault(); box.close(); $('unei').scrollIntoView({block: 'start'}); } }));
 document.addEventListener('click', e => { const a = e.target.closest('a[href="#kime"], a[href="#reviews"]'); if (!a || a.closest('#kime')) return; e.preventDefault(); openKime(a.getAttribute('href') === '#reviews' ? 'reviews' : a.dataset.to); });
+// 広告の読み込み：自動広告は使わず、決めた2つの枠にだけ出す
+if (/^ca-pub-\d+$/.test(AD_CLIENT)) {
+  $('adPolicy').hidden = false;
+  Object.entries(AD_SLOTS).forEach(([id, slot]) => { if (!/^\d+$/.test(slot)) return;
+    const ins = document.createElement('ins'); ins.className = 'adsbygoogle';
+    Object.assign(ins.dataset, {adClient: AD_CLIENT, adSlot: slot, adFormat: 'horizontal', fullWidthResponsive: 'true'});
+    $(id).appendChild(ins); $(id).hidden = false; (window.adsbygoogle = window.adsbygoogle || []).push({}); });
+}
 $('goMap').addEventListener('click', () => { setPickMode(true); $('mapwrap').scrollIntoView({behavior: 'smooth', block: 'center'}); });
 // くわしい条件：広い画面では開いておく。たたんでいるときは、いま選んでいるものを見出しに出す
 if (matchMedia('(min-width:960px)').matches) $('moreBox').open = true;
