@@ -176,6 +176,15 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
 .wrow+.wrow .wchip[aria-pressed=true]{background:var(--mag);border-color:var(--mag)}
 .wnow{margin:6px 0 0;font-size:14px}
 .pickbtn{margin:6px 0 4px}
+.geo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:-4px 0 12px}
+.geomsg:empty{display:none}.geomsg{font-size:13px;color:var(--mute)}
+.prefask{background:var(--panel);border:2px solid var(--brown);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.prefask h2{font-size:clamp(18px,2.4vw,22px);margin:0 0 8px}
+.prefask .asks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.prefask select{width:auto;min-width:12em}
+.prefask .chip{font-weight:700}
+.prefask p{margin:8px 0 0}
+#results.nopref .tlab,#results.nopref #types,#results.nopref .tools,#results.nopref #dropBox,#results.nopref #zoom,#results.nopref .legend,#results.nopref #sub{display:none}
 .maphint{position:absolute;right:10px;bottom:26px;z-index:1000;max-width:min(60%,22em);background:color-mix(in srgb,var(--bg) 94%,transparent);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:13px;box-shadow:0 1px 4px rgb(0 0 0/.15);pointer-events:none}
 .maphint.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .mapbox.picking .leaflet-container{cursor:crosshair}
@@ -232,6 +241,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
       <label class="f">探す場所の<span class="punit">都道府県</span><select id="spref"></select></label>
       <label class="f">範囲<select id="radius"><option value="5">5km</option><option value="10">10km</option><option value="15">15km</option><option value="20">20km</option><option value="30">30km</option></select></label>
     </div>
+    <div class="geo"><button class="chip" type="button" data-geo>現在地の<span class="punit">都道府県</span>を選ぶ</button><span class="geomsg" role="status"></span></div>
     <label class="f">探す場所の中心<select id="base"></select></label>
     <div class="stq"><label class="f" for="stq">駅名で探す</label><input type="search" id="stq" placeholder="漢字の駅名（例：津、名古屋）" autocomplete="off" enterkeyhint="search" aria-controls="sthits"><ul class="sthits" id="sthits" hidden></ul></div>
     <button class="chip pickbtn" id="pickMap" type="button" aria-pressed="false">地図で場所を選ぶ</button>
@@ -279,6 +289,12 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
   </aside>
 
   <main class="main" id="results">
+    <div class="prefask" id="prefAsk" hidden>
+      <h2>はじめに、探す場所の<span class="punit">都道府県</span>を選んでください</h2>
+      <div class="asks"><select id="askPref" aria-label="探す場所の都道府県"></select><button class="chip" type="button" data-geo>現在地の<span class="punit">都道府県</span>を選ぶ</button></div>
+      <p class="geomsg" role="status"></p>
+      <p class="small">下の地図を押して選ぶこともできます。現在地は、ボタンを押したときだけ使い、お使いの端末の外には送りません。選んだ<span class="punit">都道府県</span>は、次に開いたときのためにこの端末に覚えておきます。</p>
+    </div>
     <div class="mapbox" id="mapwrap"><div id="map" aria-label="施設の地図"></div><div class="maphint" id="maphint">地図を押すと、そこを中心に探せます</div><button class="chip zoom" id="zoom" type="button">府県の全体を見る</button><details class="legend" id="legend" open><summary>地図の見方</summary><div><i class="pinl">1</i>おすすめ上位10（押すと説明へ）</div><div><i style="background:var(--brown)"></i>ほかの入れる候補</div><div><i class="cross"></i>探す場所の中心</div><div><i class="ring"></i>探す範囲</div><div><i class="dash"></i>範囲の外でも、点を下げて候補に残す所</div></details></div>
     <div class="sum"><h2 id="headline">読み込み中…</h2><span class="small" id="sub"></span></div>
     <div class="pnote" id="prefNotes" hidden></div>
@@ -490,16 +506,18 @@ const stationOf = (pref, k) => { const S = STATIONS[pref] || []; return S[Math.m
 function renderPresets() {
   const pref = $('spref').value, on = [...document.querySelectorAll('[data-p]')].findIndex(b => b.getAttribute('aria-pressed') === 'true');
   $('presets').innerHTML = PRESETS.map((p,i) => { const st = stationOf(pref, p.st), where = st ? short(st.市町, pref) : short(pref, '');
-    return `<button class="chip" data-p="${i}" aria-pressed="${i === on}">${esc(p.label + '（' + where + '・' + p.tail + '）')}</button>`; }).join('');
+    return `<button class="chip" data-p="${i}" aria-pressed="${i === on}">${esc(p.label + '（' + (where ? where + '・' : '') + p.tail + '）')}</button>`; }).join('');
 }
 function fillCities() {
   const p = prefOf($('pref').value), cur = $('city').value;
+  if (!p) { $('city').innerHTML = ''; return; }   // 県をまだ選んでいないとき
   $('city').innerHTML = p.cities.map(c => `<option value="${esc(c)}">${esc(short(c, p.name))}</option>`).join('');
   if (p.cities.includes(cur)) $('city').value = cur;
 }
 // 探す場所の中心の候補：駅、市町村の中心部、政令指定都市の区の中心部（中心部は、その県のデータを読み込んだあとで出る）
 function fillBase() {
   const pref = $('spref').value, p = prefOf(pref), opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+  if (!p) { $('base').innerHTML = ''; return; }   // 県をまだ選んでいないとき
   const cities = p.cities.filter(c => centers[c]);
   let h = pick ? opt('地図で選んだ地点', pick.名称) : '';
   const st = (STATIONS[pref] || []).map(s => opt(s.名称, s.名称)).join('');
@@ -688,6 +706,9 @@ let runSeq = 0;
 function run() {
   if (!D) return;
   syncMore();
+  const noPref = !$('spref').value;
+  $('prefAsk').hidden = !noPref; $('results').classList.toggle('nopref', noPref);
+  if (noPref) { $('headline').textContent = ''; $('list').innerHTML = ''; $('miss').innerHTML = ''; $('vnote').hidden = true; $('prefNotes').hidden = true; last = null; drawJapan(); return; }
   const need = neededPrefs(), seq = ++runSeq;
   if (need.some(s => !loaded[s] || !loaded[s].done)) {
     $('headline').textContent = '読み込み中…';
@@ -739,7 +760,7 @@ let lmap = null, lay = null, topLay = null, topData = [], lastView = '', wide = 
 const colorOf = v => { const t = document.createElement('i'); t.style.color = `var(${v})`; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; };
 function initMap() {
   lmap = L.map('map', {zoomSnap: 0.5, minZoom: 6, maxZoom: 17, scrollWheelZoom: false});
-  L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {maxZoom: 18, minZoom: 5,
+  L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {maxZoom: 18, minZoom: 4, minNativeZoom: 5,
     attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>'}).addTo(lmap);
   lmap.attributionControl.setPrefix(false);
   lay = L.layerGroup().addTo(lmap); topLay = L.layerGroup().addTo(lmap);
@@ -762,6 +783,7 @@ function drawMap(list) {
   if (typeof L === 'undefined') { box.textContent = '地図を読み込めませんでした。'; return; }
   if (box.clientWidth < 100 || box.clientHeight < 100) return; // 画面に出る前（幅0）のときは描かない
   if (!lmap) initMap();
+  if (lmap.getMinZoom() !== 6) lmap.setMinZoom(6);
   const b = U.基準地点, R = U.範囲km * 1000, brown = colorOf('--brown'), mag = colorOf('--mag'), bg = colorOf('--panel');
   lay.clearLayers();
   const rend = L.canvas({padding: .3});   // 円と点を同じ層に描き、円の塗りで点が薄くならないようにする
@@ -779,8 +801,16 @@ function drawMap(list) {
   placeTop(mag);
   $('zoom').textContent = wide ? '探す範囲に戻る' : UNIT + 'の全体を見る';
 }
+// 県を選ぶ前：日本の全体を出す（押した場所の県を選べる）
+function drawJapan() {
+  const box = $('map');
+  if (typeof L === 'undefined' || box.clientWidth < 100 || box.clientHeight < 100) return;
+  if (!lmap) initMap();
+  lay.clearLayers(); topLay.clearLayers(); topData = [];
+  lmap.setMinZoom(4); lmap.fitBounds([[30.8, 129.3], [45.6, 145.9]]); lastView = '';
+}
 function placeTop(mag) {
-  if (!lmap || !topLay) return; if (typeof mag !== 'string') mag = colorOf('--mag');
+  if (!lmap || !topLay || !U.基準地点) return; if (typeof mag !== 'string') mag = colorOf('--mag');
   topLay.clearLayers();
   // 中心の十字と、その右上の名前の上には置かない
   const c0 = lmap.latLngToLayerPoint([U.基準地点.緯度, U.基準地点.経度]), placed = [c0], D0 = 24;
@@ -833,6 +863,7 @@ function centerAtStation(s) {
   if (!META.prefs.some(p => p.name === s[3])) return;
   $('sthits').hidden = true; $('stq').value = '';
   if ($('spref').value !== s[3]) { $('spref').value = s[3]; renderPresets(); }
+  prefChosen();
   if (lmap) lmap.closePopup(); wide = false; setPickMode(false);
   pick = {名称: s[0] + '駅の付近', 緯度: s[1], 経度: s[2]}; fillBase(); $('base').value = '地図で選んだ地点';
   if (!homeTouched) { $('pref').value = s[3]; fillCities(); const c = s[3] + s[4], p = prefOf(s[3]);
@@ -849,16 +880,66 @@ function setPickMode(on) {
   $('pickMap').textContent = on ? '地図で選ぶのをやめる' : '地図で場所を選ぶ';
 }
 function centerAt(lat, lon) {
+  if (!$('spref').value) { if (lmap) lmap.closePopup(); setPickMode(false); centerHere(lat, lon, '地図で選んだ地点'); return; }
   if (lmap) lmap.closePopup(); wide = false; setPickMode(false);
   pick = {名称:'地図で選んだ地点', 緯度:lat, 経度:lon}; fillBase(); $('base').value = '地図で選んだ地点'; clearPreset(); shown = 20; run();
 }
+// ---------- 探す場所の県を覚える・現在地の県を選ぶ ----------
+// 前回選んだ県はこの端末（localStorage）にだけ覚える。現在地は、ボタンを押したときだけ使い、どこにも送らない
+const PREF_KEY = 'kaigoSagashi.pref';
+const savedPref = () => { try { return localStorage.getItem(PREF_KEY) || ''; } catch (e) { return ''; } };
+function prefChosen() {
+  const v = $('spref').value; if (!v) return;
+  [$('spref'), $('pref')].forEach(s => { const o = s.querySelector('option[value=""]'); if (o) o.remove(); });
+  if (!homeTouched && $('pref').value !== v) { $('pref').value = v; fillCities(); }
+  if ($('askPref').value !== v) $('askPref').value = v;
+  try { localStorage.setItem(PREF_KEY, v); } catch (e) {}
+}
+const geoSay = t => document.querySelectorAll('.geomsg').forEach(e => e.textContent = t);
+// 緯度・経度の県：県の範囲（prefs.json の box・boxes）に入る県のうち、いちばん近い駅の県。どの範囲にも入らないときは30km以内の駅
+function stationNear(lat, lon) {
+  if (!STN) return null;
+  const inb = x => lat >= x[0] && lat <= x[1] && lon >= x[2] && lon <= x[3];
+  const ok = new Set(META.prefs.map(p => p.name)), cand = new Set(META.prefs.filter(p => inb(p.box) || (p.boxes || []).some(inb)).map(p => p.name));
+  let best = null, bd = Infinity;
+  STN.forEach(s => { if (!ok.has(s[3]) || (cand.size && !cand.has(s[3]))) return; const d = RE.km(lat, lon, s[1], s[2]); if (d < bd) { bd = d; best = s; } });
+  return best && (cand.size || bd <= 30) ? {s: best, km: bd} : null;
+}
+// その場所の県を探す場所にし、その場所を中心にする
+function centerHere(lat, lon, name) {
+  return loadStations().then(() => {
+    const h = stationNear(lat, lon);
+    if (!h) { geoSay(STN ? 'その場所の' + UNIT + 'が分かりませんでした。欄から選んでください。' : '駅の一覧を読み込めませんでした。欄から選んでください。'); return false; }
+    const s = h.s, first = !$('spref').value;
+    if ($('spref').value !== s[3]) { $('spref').value = s[3]; renderPresets(); }
+    if (first) { const st = stationOf(s[3], 0); fillBase(); if (st) $('base').value = st.名称; }
+    prefChosen();
+    if (lmap) lmap.closePopup(); wide = false; setPickMode(false);
+    pick = {名称: name, 緯度: lat, 経度: lon}; fillBase(); $('base').value = '地図で選んだ地点';
+    // 住民票の市町村：自分で選んでいなければ、近くの駅（15km以内）の市町村に合わせる
+    if (!homeTouched && h.km <= 15) { const c = s[3] + s[4], p = prefOf(s[3]);
+      const m = p.cities.find(x => x === c) || p.cities.find(x => c.startsWith(x)); if (m) $('city').value = m; }
+    clearPreset(); shown = 20; run(); return true;
+  });
+}
+function geoPref() {
+  if (!navigator.geolocation) { geoSay('この端末やブラウザでは現在地を使えません。欄から選んでください。'); return; }
+  geoSay('現在地を調べています…');
+  navigator.geolocation.getCurrentPosition(pos => {
+    const {latitude: lat, longitude: lon} = pos.coords;
+    centerHere(lat, lon, '現在地の付近').then(ok => { if (ok) geoSay($('spref').value + 'を選び、現在地の付近を探す場所の中心にしました。'); });
+  }, err => geoSay(err.code === 1 ? '位置情報の利用が許可されていません。欄から選んでください。' : '現在地を調べられませんでした。欄から選んでください。'),
+  {enableHighAccuracy: false, timeout: 15000, maximumAge: 60000});
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-geo]')) geoPref(); });
+$('askPref').addEventListener('change', () => { if (!$('askPref').value) return; $('spref').value = $('askPref').value; $('spref').dispatchEvent(new Event('change')); });
 $('pickMap').addEventListener('click', () => { setPickMode(!pickMode); if (pickMode) $('mapwrap').scrollIntoView({behavior: 'smooth', block: 'center'}); });
 // 選ぶあいだは、施設の印の上を押しても、その場所を中心にする（地図より先に受け取る）
 $('mapwrap').addEventListener('click', e => {
   if (!pickMode || !lmap || !$('map').contains(e.target) || e.target.closest('.leaflet-control')) return;
   e.stopPropagation(); e.preventDefault(); const ll = lmap.mouseEventToLatLng(e); centerAt(ll.lat, ll.lng);
 }, true);
-const mapRO = new ResizeObserver(() => { if (lmap) { lmap.invalidateSize(); placeTop(); } else if (last) drawMap(last.out.filter(o => !hidden.has(o.f.g))); });
+const mapRO = new ResizeObserver(() => { if (lmap) { lmap.invalidateSize(); placeTop(); } else if (last) drawMap(last.out.filter(o => !hidden.has(o.f.g))); else if (D && !$('spref').value) drawJapan(); });
 mapRO.observe($('map'));
 
 // ---------- events ----------
@@ -866,7 +947,7 @@ function clearPreset() { document.querySelectorAll('[data-p]').forEach(b => b.se
 document.querySelector('.side').addEventListener('input', e => { if (e.target.type === 'range') { const k = e.target.id.slice(2); P[k] = +e.target.value; syncTune(); } else clearPreset();
   shown = 20; if (!['spref', 'base', 'pref', 'city'].includes(e.target.id)) run(); });   // 県・中心・住民票の欄は、下の change で欄をそろえてから計算する
 $('spref').addEventListener('change', () => { pick = null; fillBase(); const st = stationOf($('spref').value, 0); if (st) $('base').value = st.名称;
-  followHome(); clearPreset(); renderPresets(); run(); });
+  followHome(); prefChosen(); geoSay(''); clearPreset(); renderPresets(); run(); });
 $('base').addEventListener('change', () => { followHome(); run(); });
 $('pref').addEventListener('change', () => { homeTouched = true; fillCities(); run(); });
 $('city').addEventListener('change', () => { homeTouched = true; run(); });
@@ -951,12 +1032,12 @@ fetch('prefs.json').then(r => r.json()).then(m => {
   const withNote = m.prefs.filter(p => p.note);
   $('prefNoteHelp').textContent = withNote.length ? `${withNote.length}の${unit}にご注意があります（主に、国の公表システムに載っていない住宅型有料老人ホームのこと）。ここにない${unit}は、とくにありません。` : `とくにありません。`;
   $('prefNoteList').innerHTML = withNote.map(p => `<details data-pref="${esc(p.name)}"><summary>${esc(p.name)}</summary><div>${noteHtml(p.note)}</div></details>`).join('');
-  const opts = m.prefs.map(p => `<option>${esc(p.name)}</option>`).join('');
-  $('spref').innerHTML = opts; $('pref').innerHTML = opts;
-  // 最初に開く県：アドレスの ?pref=（県の略称 例 aichi）、なければ三重県
-  const q = new URLSearchParams(location.search).get('pref');
-  const first = m.prefs.find(p => p.slug === q) || m.prefs.find(p => p.name === '三重県') || m.prefs[0];
-  $('spref').value = first.name;
+  const opts = m.prefs.map(p => `<option>${esc(p.name)}</option>`).join(''), blank = '<option value="">選んでください</option>';
+  // 最初に開く県：アドレスの ?pref=（県の略称 例 aichi）、なければ前回この端末で選んだ県。どちらもなければ空にして、選んでもらう
+  const q = new URLSearchParams(location.search).get('pref'), sv = savedPref();
+  const first = m.prefs.find(p => p.slug === q) || m.prefs.find(p => p.name === sv);
+  $('spref').innerHTML = (first ? '' : blank) + opts; $('pref').innerHTML = (first ? '' : blank) + opts; $('askPref').innerHTML = blank + opts;
+  $('spref').value = first ? first.name : '';
   syncTune(); renderPresets(); applyPreset(START); run();
   if (location.hash === '#chui') openChui(); else if (location.hash === '#kime') openKime();
   REVP.then(d => { if (d && d.facs) { REV = d; run(); } });
