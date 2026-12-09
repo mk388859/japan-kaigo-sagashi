@@ -243,7 +243,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
     </div>
     <div class="geo"><button class="chip" type="button" data-geo>現在地の<span class="punit">都道府県</span>を選ぶ</button><span class="geomsg" role="status"></span></div>
     <label class="f">探す場所の中心<select id="base"></select></label>
-    <div class="stq"><label class="f" for="stq">駅名で探す</label><input type="search" id="stq" placeholder="漢字の駅名（例：津、名古屋）" autocomplete="off" enterkeyhint="search" aria-controls="sthits"><ul class="sthits" id="sthits" hidden></ul></div>
+    <div class="stq"><label class="f" for="stq">駅名で探す</label><input type="search" id="stq" placeholder="漢字の駅名" autocomplete="off" enterkeyhint="search" aria-controls="sthits"><ul class="sthits" id="sthits" hidden></ul></div>
     <button class="chip pickbtn" id="pickMap" type="button" aria-pressed="false">地図で場所を選ぶ</button>
     <p class="small" style="margin:0 0 12px">一覧にない場所は、地図を押してそこを中心にできます。</p>
     <div class="row" style="margin-bottom:4px">
@@ -503,7 +503,13 @@ const syncTypes = () => document.querySelectorAll('#types [data-g], #types2 [dat
 const prefOf = name => META.prefs.find(p => p.name === name);
 const short = (c, pref) => c.startsWith(pref) ? c.slice(pref.length) : c;
 const stationOf = (pref, k) => { const S = STATIONS[pref] || []; return S[Math.min(k, S.length - 1)]; };
+// 「駅名で探す」の例：探す場所の県の駅（STATIONS の最初の2つまで）。県が空のときは例を出さない
+function syncStq() {
+  const ex = (STATIONS[$('spref').value] || []).slice(0, 2).map(s => s.名称.replace(/駅の付近$/, ''));
+  $('stq').placeholder = ex.length ? '漢字の駅名（例：' + ex.join('、') + '）' : '漢字の駅名';
+}
 function renderPresets() {
+  syncStq();
   const pref = $('spref').value, on = [...document.querySelectorAll('[data-p]')].findIndex(b => b.getAttribute('aria-pressed') === 'true');
   $('presets').innerHTML = PRESETS.map((p,i) => { const st = stationOf(pref, p.st), where = st ? short(st.市町, pref) : short(pref, '');
     return `<button class="chip" data-p="${i}" aria-pressed="${i === on}">${esc(p.label + '（' + (where ? where + '・' : '') + p.tail + '）')}</button>`; }).join('');
