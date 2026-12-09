@@ -4,10 +4,10 @@ export { F };
 
 // Firebase のプロジェクトの設定（公開してよい値）。運営者が Firebase でプロジェクトを作ったら入れる
 export const FB_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  appId: '',
+  apiKey: 'AIzaSyC-ej0Gmzxz_CdZp2RQXMgnnWis0OylJwA',
+  authDomain: 'kaigo-sagashi-d5dec.firebaseapp.com',
+  projectId: 'kaigo-sagashi-d5dec',
+  appId: '1:425888288591:web:361efea0434aa49adbff3a',
 };
 
 const QS = new URLSearchParams(location.search);

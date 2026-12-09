@@ -8,7 +8,7 @@
 ```
 npm i -D firebase-tools @firebase/rules-unit-testing firebase playwright esbuild
 cd firebase
-npx firebase emulators:exec --only firestore "node rules.test.mjs"     # 決まりのテスト
+npx firebase emulators:exec --only firestore "node rules.test.mjs" --project demo-kaigo     # 決まりのテスト
 npx firebase emulators:start --only auth,firestore                    # 画面の試し（別の窓で）
 python3 -m http.server 8765 --bind 127.0.0.1  （サイトの直下で）
 node ui.test.js                                                       # 画面の通しテスト
