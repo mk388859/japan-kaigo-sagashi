@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="全国の介護施設・高齢者向け住宅51,578件から、地域・費用・介護度・医療・介護の質の5つで、入れる施設を点数順に並べます。">
 <title>介護施設さがし（全国）</title>
+<meta name="google-adsense-account" content="ca-pub-2163053888135626">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2163053888135626" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -381,8 +383,8 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
 <script>
 {
 const $ = id => document.getElementById(id);
-// 広告（Google アドセンス）。審査に通ったら、発行された ca-pub-… と広告ユニットの番号をここに書く。空のあいだは広告を読み込まない
-const AD_CLIENT = '';               // 例：'ca-pub-1234567890123456'
+// 広告（Google アドセンス）。審査に通ったら、広告ユニットの番号を AD_SLOTS に書く。空の枠は出さない
+const AD_CLIENT = 'ca-pub-2163053888135626';  // アドセンスの番号（head の script と同じ）
 const AD_SLOTS = {ad1: '', ad2: ''}; // 一覧の下、このサイトについての終わり（広告ユニットの番号）
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 県ごとの駅（探す場所の中心の候補と、例の出発点）。市町・区の「中心部」はデータから作る。47都道府県ぶん記入済み（まだ載せていない県の分は使われない）
@@ -919,9 +921,6 @@ document.addEventListener('click', e => { const a = e.target.closest('a[href="#k
 // 広告の読み込み：自動広告は使わず、決めた2つの枠にだけ出す
 if (/^ca-pub-\d+$/.test(AD_CLIENT)) {
   $('adPolicy').hidden = false;
-  const s = document.createElement('script'); s.async = true; s.crossOrigin = 'anonymous';
-  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + AD_CLIENT;
-  document.head.appendChild(s);
   Object.entries(AD_SLOTS).forEach(([id, slot]) => { if (!/^\d+$/.test(slot)) return;
     const ins = document.createElement('ins'); ins.className = 'adsbygoogle';
     Object.assign(ins.dataset, {adClient: AD_CLIENT, adSlot: slot, adFormat: 'horizontal', fullWidthResponsive: 'true'});
