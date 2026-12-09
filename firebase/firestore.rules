@@ -1,0 +1,112 @@
+rules_version = '2';
+// 介護施設さがし：専門職の登録と施設の評価
+// - experts/{uid}  専門職の登録申請。本人と運営者だけが読める。承認は運営者だけ
+// - reviews/{uid}_{施設の番号}  評価。承認された専門職だけが書ける。本人と運営者だけが読める
+// - admins/{uid}  運営者。Firebase の画面から手で作る（ここからは書けない）
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(me())); }
+    function myExpert() { return get(/databases/$(database)/documents/experts/$(me())); }
+    function isApproved() {
+      return signedIn() && exists(/databases/$(database)/documents/experts/$(me()))
+        && myExpert().data.status == 'approved';
+    }
+    function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
+    function onlyChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && me() == uid;
+      allow list, write: if false;
+    }
+
+    // ---- 登録申請 ----
+    function appKeys() { return ['name', 'job', 'license', 'office', 'officeNo', 'city', 'email', 'status', 'createdAt', 'updatedAt']; }
+    function adminKeys() { return ['checkNote', 'checkedAt', 'checkedBy']; }
+    function validApp(d) {
+      return d.keys().hasAll(['name', 'job', 'office', 'officeNo', 'city', 'email', 'status', 'createdAt', 'updatedAt'])
+        && str(d.name, 1, 40)
+        && d.job in ['ケアマネジャー', '病院の相談員（MSW など）', '地域包括支援センターの職員', 'その他の相談支援の専門職']
+        && (!('license' in d) || str(d.license, 0, 30))
+        && str(d.office, 1, 80)
+        // 事業所番号：ケアマネジャーは必須（10桁）。ほかは任意
+        && d.officeNo is string && (d.officeNo.matches('[0-9]{10}') || (d.officeNo == '' && d.job != 'ケアマネジャー'))
+        && str(d.city, 1, 40)
+        && d.email == request.auth.token.email && request.auth.token.email_verified == true
+        && d.status == 'pending'
+        && d.updatedAt == request.time;
+    }
+    match /experts/{uid} {
+      allow get: if signedIn() && (me() == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(appKeys())
+        && validApp(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      // 本人：審査待ちか、通らなかったときだけ書き直せる（書き直すと審査待ちに戻る）
+      allow update: if (signedIn() && me() == uid
+          && resource.data.status in ['pending', 'rejected']
+          && onlyChanged(appKeys())
+          && validApp(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt)
+        // 運営者：結果とメモだけ
+        || (isAdmin()
+          && onlyChanged(['status', 'checkNote', 'checkedAt', 'checkedBy'])
+          && request.resource.data.status in ['pending', 'approved', 'rejected', 'suspended']
+          && str(request.resource.data.get('checkNote', ''), 0, 400)
+          && request.resource.data.checkedAt == request.time
+          && request.resource.data.checkedBy == me());
+      allow delete: if signedIn() && (me() == uid || isAdmin());
+    }
+
+    // ---- 評価 ----
+    function sc(v) { return v is int && v >= 0 && v <= 5; }  // 0 は「わからない」
+    function revKeys() {
+      return ['uid', 'facId', 'facName', 'year', 'involve', 'scores', 'visit', 'reply', 'wait', 'fit', 'tip', 'confirm',
+              'status', 'createdAt', 'updatedAt', 'reason', 'checkedAt', 'checkedBy'];
+    }
+    function validReview(d, rid) {
+      return d.keys().hasOnly(revKeys())
+        && d.keys().hasAll(['uid', 'facId', 'facName', 'year', 'involve', 'scores', 'confirm', 'status', 'createdAt', 'updatedAt'])
+        && d.uid == me()
+        && d.facId is string && d.facId.matches('[0-9A-Za-z-]{1,40}')
+        && rid == me() + '_' + d.facId
+        && str(d.facName, 1, 120)
+        && d.year is int && d.year >= 2000 && d.year <= request.time.year()
+        && d.involve in ['入居の相談や見学だけ', '入居中の方に関わった', '退去まで関わった']
+        && d.scores is list && d.scores.size() == 7
+        && sc(d.scores[0]) && sc(d.scores[1]) && sc(d.scores[2]) && sc(d.scores[3])
+        && sc(d.scores[4]) && sc(d.scores[5]) && sc(d.scores[6])
+        && d.get('visit', '') in ['', 'はい', 'いいえ', '申し込んでいない']
+        && d.get('reply', '') in ['', 'その日のうち', '2〜3日', '1週間以内', 'それより長い', '問い合わせていない']
+        && d.get('wait', '') in ['', '1か月以内', '1〜3か月', '3〜6か月', '6か月〜1年', '1年より長い', '入居していない']
+        && d.get('fit', []) is list && d.get('fit', []).size() <= 6
+        && d.get('fit', []).hasOnly(['認知症の方', '医療の必要が多い方', '体を動かすのが好きな方', '静かに過ごしたい方', '家族がよく面会に来る方', '費用を抑えたい方'])
+        && str(d.get('tip', ''), 0, 400)
+        && d.confirm == true
+        && d.status == 'pending'
+        && d.updatedAt == request.time;
+    }
+    match /reviews/{rid} {
+      allow get: if signedIn() && (rid.split('_')[0] == me() || isAdmin());
+      allow list: if signedIn() && (resource.data.uid == me() || isAdmin());
+      allow create: if isApproved()
+        && validReview(request.resource.data, rid)
+        && request.resource.data.createdAt == request.time;
+      // 本人：書き直すと審査待ちに戻る。運営者の欄は変えられない
+      allow update: if (isApproved()
+          && resource.data.uid == me()
+          && validReview(request.resource.data, rid)
+          && request.resource.data.createdAt == resource.data.createdAt
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid', 'facId', 'reason', 'checkedAt', 'checkedBy']))
+        || (isAdmin()
+          && onlyChanged(['status', 'reason', 'checkedAt', 'checkedBy'])
+          && request.resource.data.status in ['pending', 'ok', 'ng']
+          && str(request.resource.data.get('reason', ''), 0, 200)
+          && request.resource.data.checkedAt == request.time
+          && request.resource.data.checkedBy == me());
+      allow delete: if signedIn() && (resource.data.uid == me() || isAdmin());
+    }
+  }
+}
