@@ -21,7 +21,7 @@
 <li>評価は、運営者がすべてに目を通し、同じ施設に3件以上集まったときだけ、項目ごとの平均と数えた結果を載せます。お名前、事業所、職種、一人ひとりの回答、記述は載せません。関わった時期が3年より前の評価は集計しません。</li>
 <li>仕事で実際に関わった施設だけに答えてください。その施設や運営する法人の職員・関係者は評価できません。人の名前など個人が分かること、確かめられない断定、伝え聞いた話は書かないでください。</li>
 <li>ご自分の評価は、このページでいつでも見直し、書き直し、消すことができます。登録を消すと、評価もすべて消えます。</li>
-<li>受け取る情報と扱いは「<a href="privacy.html#reviews">プライバシーポリシー</a>」の4をご覧ください。申請・評価をすることで、この決まりに同意したものとします。</li>
+<li>決まりの全文は「<a href="terms.html">専門職の登録と評価の利用規約</a>」、受け取る情報と扱いは「<a href="privacy.html#reviews">プライバシーポリシー</a>」の4をご覧ください。申請・評価をすることで、利用規約とプライバシーポリシーに同意したものとします。</li>
 </ul>
 </main>
 <footer>© 2026 角谷 正志。<a href="about.html#contact">お問い合わせ</a></footer>
@@ -82,7 +82,7 @@ if (!fb) {
     <label>事業所番号 <span class="small">（介護保険の10桁。ケアマネジャーの方は必須、ほかの方はあれば）</span><input type="text" name="officeNo" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" value="${esc(v.officeNo)}"></label>
     <label>事業所の市区町村 <input type="text" name="city" required maxlength="40" value="${esc(v.city)}" placeholder="例：三重県津市"></label>
     <p class="small">連絡先のメール：${esc(u.email)}（ログインに使ったもの）。在籍の確認は、事業所の代表の電話番号にお電話します。</p>
-    <fieldset><legend>確認</legend><label><input type="checkbox" required> 上の内容は正しく、「登録と評価の決まり」と<a href="privacy.html#reviews" target="_blank">プライバシーポリシー</a>に同意します</label></fieldset>
+    <fieldset><legend>確認（どちらにもチェック）</legend><label><input type="checkbox" required> 上の内容は正しく、<a href="terms.html" target="_blank">利用規約</a>と<a href="privacy.html#reviews" target="_blank">プライバシーポリシー</a>に同意します</label><label><input type="checkbox" required> 在籍の確認のため、運営者が事業所の代表の電話番号に連絡し、私の名前と職種を伝えることに同意します</label></fieldset>
     <p><button class="btn">申請する</button> <span id="apMsg" class="msg" role="status"></span></p></form>`;
     wire(u);
     $('#ap').onsubmit = async e => {
@@ -121,7 +121,7 @@ if (!fb) {
     <fieldset><legend>問い合わせから返事まで</legend>${radios('reply', REPLY, r.reply)}</fieldset>
     <fieldset><legend>申し込みから入居まで</legend>${radios('wait', WAIT, r.wait)}</fieldset>
     <fieldset><legend>向いていると思う方（いくつでも）</legend>${FIT.map(x => `<label><input type="checkbox" name="fit" value="${esc(x)}"${(r.fit || []).includes(x) ? ' checked' : ''}> ${esc(x)}</label>`).join('')}</fieldset>
-    <label>入居を考えている方が、前に確かめるとよいこと <span class="small">（任意。400字まで。そのまま載せることはありません）</span><textarea name="tip" maxlength="400">${esc(r.tip)}</textarea></label>
+    <label>入居を考えている方が、前に確かめるとよいこと <span class="small">（任意。400字まで。そのまま載せることはありません。利用者・家族・職員が分かることは書かず、守秘義務と勤め先の決まりを守ってください）</span><textarea name="tip" maxlength="400">${esc(r.tip)}</textarea></label>
     <fieldset><legend>確認（すべてにチェック）</legend>${CONFIRM.map(c => `<label><input type="checkbox" required${old ? ' checked' : ''}> ${esc(c)}</label>`).join('')}</fieldset>
     <p><button class="btn">${old ? '直して送る' : '送る'}</button> <span id="rvMsg" class="msg" role="status"></span></p>
     ${old ? '<p><button type="button" class="btn lite" id="del">この評価を消す</button></p>' : ''}</form>
