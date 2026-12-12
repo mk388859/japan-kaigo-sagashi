@@ -51,7 +51,6 @@ h1{font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:-.01em;margin:0
 .cta{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--mag);color:#fff;font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer}
 .cta:hover{filter:brightness(1.08)}
 .first .links{font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
-@media(min-width:960px){.first .cta{display:none}}
 details.more{margin:0 0 12px}
 details.more>summary{font-size:15px}
 details.more>summary .small{font-weight:400;margin-left:4px}
@@ -184,7 +183,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
 .prefask select{width:auto;min-width:12em}
 .prefask .chip{font-weight:700}
 .prefask p{margin:8px 0 0}
-#results.nopref .tlab,#results.nopref #types,#results.nopref .tools,#results.nopref #dropBox,#results.nopref #zoom,#results.nopref .legend,#results.nopref #sub{display:none}
+#results.nopref .tlab,#results.nopref #types,#results.nopref #gwho,#results.nopref #basis,#results.nopref .tools,#results.nopref #dropBox,#results.nopref #zoom,#results.nopref .legend,#results.nopref #sub{display:none}
 .maphint{position:absolute;right:10px;bottom:26px;z-index:1000;max-width:min(60%,22em);background:color-mix(in srgb,var(--bg) 94%,transparent);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:13px;box-shadow:0 1px 4px rgb(0 0 0/.15);pointer-events:none}
 .maphint.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .mapbox.picking .leaflet-container{cursor:crosshair}
@@ -202,6 +201,32 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
 .sthits button:hover,.sthits button:focus{background:color-mix(in srgb,var(--brown) 12%,transparent)}
 .sthits .small{display:block}
 .sthits .off{color:var(--mute)}
+/* ENTRY_V2 入口の直し（3つの手順・条件の見出し・点の基準・種類の説明・地図に戻る） */
+.lead1{flex-basis:100%;margin:2px 0 0;font-size:15px;line-height:1.55}
+.lead1 .nofee{color:var(--mute);font-size:14px}
+.steps{flex-basis:100%;list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.steps a{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 8px;height:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);text-decoration:none}
+.steps a:hover{border-color:var(--brown)}
+.steps i,.sh i{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--mag);color:#fff;font:700 15px/1 "BIZ UDPGothic",sans-serif}
+.steps i{grid-row:1/3;margin-top:1px}
+.steps b{font-size:16px;line-height:1.5}
+.steps span{grid-column:2;font-size:13px;color:var(--mute);line-height:1.5}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr);gap:6px}.steps a{padding:6px 10px}.steps li:not(:first-child) span{display:none}.steps li:not(:first-child) i{grid-row:auto}}
+.sh{display:flex;align-items:center;gap:8px;font-size:17px;margin:0 0 10px;padding-top:2px;scroll-margin-top:12px}
+.sh:not(:first-child){border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.sh.flash{animation:shflash 1.4s ease-out}
+@keyframes shflash{0%,40%{background:color-mix(in srgb,var(--mag) 18%,transparent)}100%{background:transparent}}
+.shlead{font-size:14px;margin:-4px 0 8px}
+details.more{padding:10px 0 0}
+.basis{margin:0 0 10px;font-size:14px;line-height:1.7;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.basis .linkbtn,.gwho summary{color:var(--mag)}
+.linkbtn{background:none;border:0;padding:0 2px;margin-left:6px;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;color:var(--mag)}
+.basis a{margin-left:6px}
+.tlab b{color:var(--ink);font-size:15px}
+.gwho{border-top:0;padding-top:0;margin:-6px 0 12px;font-size:14px}
+.gwho summary{font-size:14px;font-weight:400}
+.gwho ul{margin:6px 0 4px;padding-left:1.2em}.gwho li+li{margin-top:3px}
+.tomap{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:2000;min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;box-shadow:0 2px 10px rgb(0 0 0/.3);cursor:pointer}
 /* reviews v1 */
 .rv{grid-column:2/4;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:14px}
 .rv summary{cursor:pointer;font-weight:700}
@@ -224,11 +249,12 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
   <h1 id="siteTitle">介護施設さがし</h1>
   <span class="badge">試行版</span>
   <a class="toplink" href="#chui" id="chuiLink" aria-haspopup="dialog"><i aria-hidden="true">!</i>ご注意・データについて</a>
-  <ul class="lead">
-    <li><b id="covered">全国の47都道府県の51,578件から、</b>条件に合って<b>入れる施設だけ</b>を、点数の高い順に並べます。</li>
-    <li>点は、地域・費用・介護度・医療・介護の質の5つで付けます。</li>
-    <li>施設からの掲載料はなく、広告や施設からの依頼で順位が変わることはありません。</li>
-  </ul>
+  <p class="lead1"><b id="covered">全国の47都道府県の51,578件から、</b>条件に合って<b>入れる施設だけ</b>を、点数の高い順に並べます。<span class="nofee">施設からの掲載料はなく、広告や施設からの依頼で順位が変わることはありません。</span></p>
+  <ol class="steps" aria-label="使い方">
+    <li><a href="#sec1" data-step="1"><i>1</i><b>探す場所を決める</b><span>自宅や、面会に通いやすい駅・職場の近くなど。地図を押して選べます。</span></a></li>
+    <li><a href="#sec2" data-step="2"><i>2</i><b>入居する方のことを入れる</b><span>要介護度や予算など。入れない施設は先に外します。</span></a></li>
+    <li><a href="#sec3" data-step="3"><i>3</i><b>大事にしたいことを選ぶ</b><span>近さ・費用・医療・介護の質のどれを重く見るかで、並び順が変わります。</span></a></li>
+  </ol>
   <div class="first">
     <button class="cta" type="button" id="goMap">地図で探す場所を選ぶ</button>
     <span class="links"><a href="#kime">並び順の決め方</a><a href="guide.html">施設の選び方</a><a href="#unei">運営者について</a><a href="privacy.html">プライバシー</a></span>
@@ -237,42 +263,45 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
 
 <div class="wrap">
   <aside class="side" aria-label="条件">
+    <h2 class="sh" id="sec1"><i>1</i>探す場所</h2>
     <div class="row">
       <label class="f">探す場所の<span class="punit">都道府県</span><select id="spref"></select></label>
       <label class="f">範囲<select id="radius"><option value="5">5km</option><option value="10">10km</option><option value="15">15km</option><option value="20">20km</option><option value="30">30km</option></select></label>
     </div>
     <div class="geo"><button class="chip" type="button" data-geo>現在地の<span class="punit">都道府県</span>を選ぶ</button><span class="geomsg" role="status"></span></div>
-    <label class="f">探す場所の中心<select id="base"></select></label>
+    <label class="f">探す場所の中心（自宅や、面会に通いやすい所など）<select id="base"></select></label>
     <div class="stq"><label class="f" for="stq">駅名で探す</label><input type="search" id="stq" placeholder="漢字の駅名" autocomplete="off" enterkeyhint="search" aria-controls="sthits"><ul class="sthits" id="sthits" hidden></ul></div>
     <button class="chip pickbtn" id="pickMap" type="button" aria-pressed="false">地図で場所を選ぶ</button>
-    <p class="small" style="margin:0 0 12px">一覧にない場所は、地図を押してそこを中心にできます。</p>
+    <p class="small" style="margin:0 0 12px">一覧にない場所は、地図を押してそこを中心にできます。「地域」の点は、この中心からの近さで付けます。</p>
+    <h2 class="sh" id="sec2"><i>2</i>入居する方のこと</h2>
+    <div class="row">
+      <label class="f">要介護度<select id="level"></select></label>
+      <label class="f">月の予算（上限）<select id="budgetSel"></select></label>
+    </div>
+    <label class="f" id="budgetOther" hidden style="margin:-4px 0 12px">上限の金額（万円）<input id="budget" type="number" min="0" step="0.5" inputmode="decimal" placeholder="例：14.5"></label>
+    <p class="small" style="margin:-6px 0 12px">月額の目安（住まい・食事と介護保険の自己負担）が上限の8割までなら費用は満点、上限を少し超える施設も点を下げて残します。</p>
+    <div class="checks" style="margin:0 0 4px"><label><input type="checkbox" id="dementia">認知症の診断あり</label><label><input type="checkbox" id="private">個室を希望する</label></div>
+    <p class="small" style="margin:-6px 0 12px">「個室を希望する」にすると、相部屋（多床室）しかない施設を外し、費用は個室の料金で計算します。</p>
     <div class="row" style="margin-bottom:4px">
       <label class="f">住民票のある<span class="punit">都道府県</span><select id="pref"></select></label>
       <label class="f">住民票のある市町村<select id="city"></select></label>
     </div>
     <p class="small" style="margin:0 0 12px">グループホームなど、その市町村に住む方だけが入れる施設の判定に使います。</p>
-    <div class="row">
-      <label class="f">要介護度<select id="level"></select></label>
-    </div>
-    <div class="row">
-      <label class="f">月の予算（上限）<select id="budgetSel"></select></label>
-      <label class="f">自己負担の割合<select id="ratio"><option value="1">1割</option><option value="2">2割</option><option value="3">3割</option></select></label>
-    </div>
-    <label class="f" id="budgetOther" hidden style="margin:-4px 0 12px">上限の金額（万円）<input id="budget" type="number" min="0" step="0.5" inputmode="decimal" placeholder="例：14.5"></label>
-    <p class="small" style="margin:-6px 0 12px">月額の目安（住まい・食事と介護保険の自己負担）が上限の8割までなら費用は満点、上限を少し超える施設も点を下げて残します。</p>
-    <div class="row">
-      <label class="f">食費・居住費の負担段階<select id="stage"><option>第4段階</option><option>第3段階②</option><option>第3段階①</option><option>第2段階</option><option>第1段階</option></select></label>
-      <div class="checks" style="align-self:end"><label><input type="checkbox" id="dementia">認知症の診断あり</label><label><input type="checkbox" id="private">個室を希望する</label></div>
-    </div>
-    <p class="small" style="margin:-6px 0 12px">「個室を希望する」にすると、相部屋（多床室）しかない施設を外し、費用は個室の料金で計算します。</p>
-    <details class="more" id="moreBox"><summary>くわしい条件<span class="small" id="moreNow"></span></summary>
-    <fieldset><legend>必要な医療</legend><div class="checks" id="needs"></div></fieldset>
-    <fieldset><legend>施設の種類</legend><div class="types" id="types2"></div>
-      <p class="small" style="margin:2px 0 0">押して色が消えた種類は、一覧と地図に出しません（点数は変わりません）。結果の上にも同じボタンがあります。</p></fieldset>
-    <fieldset><legend id="wlegend">何を重視しますか</legend><p class="small" id="whelp" style="margin:0 0 6px"></p><div id="weights"></div><p class="wnow" id="wnow"></p>
+    <h2 class="sh" id="sec3"><i>3</i>大事にしたいこと</h2>
+    <p class="small shlead">近さ・費用・医療・介護の質など、何を重く見るかは人によって違います。選ぶと並び順が変わります。</p>
+    <fieldset><legend id="wlegend" class="small">何を重視しますか</legend><p class="small" id="whelp" style="margin:0 0 6px"></p><div id="weights"></div><p class="wnow" id="wnow"></p>
       <p class="small" id="wnote" style="margin:8px 0 4px">5つの項目それぞれに0〜100点を付け、その平均を総合点にして並べます。「重視」にした項目は2倍、「とても重視」は3倍に数えるので、その項目の点が高い施設が上に来やすくなります。施設を外したり、決まった点に届かない施設を除いたりするものではありません。</p>
       <p class="small" style="margin:0"><a href="#kime" data-to="kimeHow">それぞれの点の付け方</a></p>
     </fieldset>
+    <details class="more" id="moreBox"><summary>くわしい条件<span class="small" id="moreNow"></span></summary>
+    <fieldset><legend>必要な医療</legend><div class="checks" id="needs"></div></fieldset>
+    <fieldset><legend>費用の計算</legend><div class="row" style="margin-bottom:4px">
+      <label class="f">自己負担の割合<select id="ratio"><option value="1">1割</option><option value="2">2割</option><option value="3">3割</option></select></label>
+      <label class="f">食費・居住費の負担段階<select id="stage"><option>第4段階</option><option>第3段階②</option><option>第3段階①</option><option>第2段階</option><option>第1段階</option></select></label>
+    </div>
+      <p class="small" style="margin:0">分からないときは、1割・第4段階のままで構いません（<a href="guide.html">施設の選び方</a>の「費用の見方」）。</p></fieldset>
+    <fieldset><legend>施設の種類</legend><div class="types" id="types2"></div>
+      <p class="small" style="margin:2px 0 0">押して色が消えた種類は、一覧と地図に出しません（点数は変わりません）。結果の上にも同じボタンがあります。</p></fieldset>
     </details>
     <details class="ex" id="exBox"><summary>入力例を見る（ご家族・ケアマネ・ご本人）</summary>
       <p class="small" style="margin:6px 0 0">押すと、その例の条件が上の欄に入ります。</p>
@@ -298,8 +327,10 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
     <div class="mapbox" id="mapwrap"><div id="map" aria-label="施設の地図"></div><div class="maphint" id="maphint">地図を押すと、そこを中心に探せます</div><button class="chip zoom" id="zoom" type="button">府県の全体を見る</button><details class="legend" id="legend" open><summary>地図の見方</summary><div><i class="pinl">1</i>おすすめ上位10（押すと説明へ）</div><div><i style="background:var(--brown)"></i>ほかの入れる候補</div><div><i class="cross"></i>探す場所の中心</div><div><i class="ring"></i>探す範囲</div><div><i class="dash"></i>範囲の外でも、点を下げて候補に残す所</div></details></div>
     <div class="sum"><h2 id="headline">読み込み中…</h2><span class="small" id="sub"></span></div>
     <div class="pnote" id="prefNotes" hidden></div>
-    <div class="tlab">表示する施設の種類（押すと表示・非表示を切り替え）</div>
+    <p class="basis" id="basis"></p>
+    <div class="tlab"><b>施設の種類で絞る</b>（押すと表示・非表示を切り替え）</div>
     <div class="types" id="types"></div>
+    <details class="gwho" id="gwho"><summary>種類の違い（どんな方向けか）</summary><ul id="gwhoList"></ul><p class="small" style="margin:0">くわしくは「<a href="guide.html">施設の選び方</a>」の「施設の種類の違い」へ。</p></details>
     <div class="tools">
       <label class="f">施設名でさがす<input type="search" id="fq" placeholder="施設名の一部（例：さくら）" autocomplete="off" enterkeyhint="search"></label>
       <label class="f">並べ替え<select id="fsort"><option value="score">おすすめ順（総合点）</option><option value="cost">月額の安い順</option><option value="dist">探す場所から近い順</option></select></label>
@@ -325,6 +356,7 @@ input[type=search]{width:100%;font-size:16px;padding:7px 8px;border:1px solid va
       <p class="small">ページ：<a href="guide.html">施設の選び方</a> ・ <a href="method.html">点数の付け方</a> ・ <a href="about.html">運営者・お問い合わせ</a> ・ <a href="privacy.html">プライバシーポリシー</a></p>
       <div class="adbox" id="ad2" hidden><span class="adlab">広告</span></div>
     </section>
+    <button class="tomap" id="toMap" type="button" hidden>↑ 地図に戻る</button>
   </main>
 </div>
 
@@ -498,6 +530,13 @@ const syncBudget = () => { $('budgetOther').hidden = $('budgetSel').value !== 'o
 $('tune').innerHTML = TUNE.map(t => `<label for="t_${t[0]}">${t[1]}<output id="o_${t[0]}"></output><input type="range" id="t_${t[0]}" min="${t[2]}" max="${t[3]}" step="${t[4]}"></label>`).join('');
 $('types').innerHTML = GROUPS.map(g => `<button class="chip" data-g="${g}" aria-pressed="true">${GSHORT[g]}</button>`).join('');
 $('types2').innerHTML = GROUPS.map(g => `<button class="chip" type="button" data-g="${g}" aria-pressed="true">${GSHORT[g]}</button>`).join('');
+// 種類ごとに「どんな方向けか」（guide.html の表を短くしたもの）
+const GWHO = {特養:'原則、要介護3以上の方。費用は比較的安めで、長く暮らす公的な施設', 老健:'要介護1以上の方。リハビリをして家に戻ることを目指す施設',
+  介護医療院:'要介護1以上で、医療の必要が大きい方が長く療養する施設', GH:'認知症の診断がある方（要支援2以上）。少人数で暮らし、原則その市区町村に住民票がある方',
+  特定施設:'介護付き有料老人ホームなど。施設の職員が介護をする住まい（入居の条件は施設ごと）', 住宅型:'住宅型有料老人ホーム。食事などの生活の支えがある住まいで、介護は外の事業所と契約',
+  サ高住:'サービス付き高齢者向け住宅。60歳以上の方などの見守り付きの賃貸住宅で、介護は外の事業所が基本', ケアハウス:'原則60歳以上で、身の回りのことが自分でできる方。費用は収入に応じて決まる'};
+$('gwhoList').innerHTML = GROUPS.map(g => `<li><b>${GSHORT[g]}</b>：${GWHO[g]}</li>`).join('');
+document.querySelectorAll('#types [data-g], #types2 [data-g]').forEach(b => b.title = GWHO[b.dataset.g]);
 const syncTypes = () => document.querySelectorAll('#types [data-g], #types2 [data-g]').forEach(b => b.setAttribute('aria-pressed', String(!hidden.has(b.dataset.g))));
 
 const prefOf = name => META.prefs.find(p => p.name === name);
@@ -729,6 +768,10 @@ function run() {
   const b = U.基準地点;
   $('headline').textContent = list.length ? `入れる候補 ${list.length}件` : '条件に合う施設がありません';
   $('sub').textContent = `${b.名称}から${U.範囲km}km・${U.要介護度}${U.月の予算 ? '・予算 月' + RE.yen(U.月の予算) + '円' : ''}`;
+  // 点の基準：「地域」はどこからの近さか、何を重視しているか（感想「誰にとっての点か分からない」）
+  { const ws = RE.CONDS.filter(c => (U.重視[c] || 1) > 1).map(c => WLAB(c) + (U.重視[c] >= 3 ? '（とても）' : ''));
+    $('basis').innerHTML = `「地域」の点は<b>${esc(b.名称)}</b>からの近さです。<button class="linkbtn" type="button" data-pickmap>中心を地図で変える</button><br>`
+      + `重視：${ws.length ? esc(ws.join('・')) : 'なし（5つを同じ重さで見ています）'}<a href="#sec3" data-step="3">変える</a>`; }
   // 番号はいつもおすすめの順位。名前でしぼる・並べ替えるのは表示だけで、点数と順位は変えない
   const rank = new Map(list.map((o, k) => [o, k + 1])), q = normName($('fq').value), sk = $('fsort').value;
   const view = q ? list.filter(o => normName(o.f.n).includes(q)) : list.slice();
@@ -1009,11 +1052,21 @@ if (/^ca-pub-\d+$/.test(AD_CLIENT)) {
     Object.assign(ins.dataset, {adClient: AD_CLIENT, adSlot: slot, adFormat: 'horizontal', fullWidthResponsive: 'true'});
     $(id).appendChild(ins); $(id).hidden = false; (window.adsbygoogle = window.adsbygoogle || []).push({}); });
 }
-$('goMap').addEventListener('click', () => { setPickMode(true); $('mapwrap').scrollIntoView({behavior: 'smooth', block: 'center'}); });
+const goPick = () => { setPickMode(true); $('mapwrap').scrollIntoView({behavior: 'smooth', block: 'center'}); };
+$('goMap').addEventListener('click', goPick);
+document.addEventListener('click', e => { if (e.target.closest('[data-pickmap]')) { goPick(); return; }
+  const a = e.target.closest('[data-step]'); if (!a) return; e.preventDefault();
+  const h = $('sec' + a.dataset.step); h.scrollIntoView({behavior: 'smooth', block: 'start'});
+  h.classList.remove('flash'); void h.offsetWidth; h.classList.add('flash'); });
+// 一覧を見ているあいだ、地図が画面の外（上）にあるときは「地図に戻る」を出す（感想「一覧から地図に戻れない」）
+{ const tb = $('toMap');
+  const upd = () => { const m = $('mapwrap').getBoundingClientRect(), r = $('results').getBoundingClientRect();
+    tb.hidden = !$('spref').value || m.bottom > 0 || r.bottom < innerHeight * .5 || !!document.querySelector('dialog[open]'); };
+  addEventListener('scroll', upd, {passive: true}); addEventListener('resize', upd);
+  tb.addEventListener('click', () => { $('mapwrap').scrollIntoView({behavior: 'smooth', block: 'center'}); tb.hidden = true; }); }
 // くわしい条件：広い画面では開いておく。たたんでいるときは、いま選んでいるものを見出しに出す
-if (matchMedia('(min-width:960px)').matches) $('moreBox').open = true;
-const syncMore = () => { const n = RE.NEEDS.filter((x, i) => $('need' + i).checked).length, w = RE.CONDS.filter(c => (U.重視[c] || 1) > 1).length;
-  $('moreNow').textContent = '（' + ['医療' + (n ? n + 'つ' : 'なし'), '重視' + (w ? w + 'つ' : 'なし')].concat(hidden.size ? ['出さない種類' + hidden.size + 'つ'] : []).join('・') + '）'; };
+const syncMore = () => { const n = RE.NEEDS.filter((x, i) => $('need' + i).checked).length;
+  $('moreNow').textContent = '（' + ['医療' + (n ? n + 'つ' : 'なし'), '自己負担' + $('ratio').value + '割・' + $('stage').value].concat(hidden.size ? ['出さない種類' + hidden.size + 'つ'] : []).join('・') + '）'; };
 document.addEventListener('click', e => { const a = e.target.closest('a[href="#chui"]'); if (!a) return; e.preventDefault(); openChui(a.dataset.pref); });
 const ymd = d => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日');
 fetch('prefs.json').then(r => r.json()).then(m => {
