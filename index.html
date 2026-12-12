@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="全国の介護施設・高齢者向け住宅51,578件から、地域・費用・介護度・医療・介護の質の5つで、入れる施設を点数順に並べます。">
 <title>介護施設さがし（全国）</title>
+<link rel="canonical" href="https://mk388859.github.io/japan-kaigo-sagashi/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="介護施設さがし">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="介護施設さがし（全国）">
+<meta property="og:description" content="全国の介護施設・高齢者向け住宅51,578件から、地域・費用・介護度・医療・介護の質の5つで、入れる施設を点数順に並べます。">
+<meta property="og:url" content="https://mk388859.github.io/japan-kaigo-sagashi/">
+<meta name="twitter:card" content="summary">
 <meta name="google-adsense-account" content="ca-pub-2163053888135626">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2163053888135626" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -266,6 +274,12 @@ details.more{padding:10px 0 0}
     <span class="links"><a href="#kime">並び順の決め方</a><a href="guide.html">施設の選び方</a><a href="#unei">運営者について</a><a href="privacy.html">プライバシー</a></span>
   </div>
 </header>
+<noscript><!-- SEO_V1 -->
+<div class="noscript" style="margin:12px max(4vw,16px);padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)">
+<p style="margin:0 0 6px"><b>この画面は JavaScript を使って施設を探します。</b>JavaScript が動かない環境では、地図と施設の一覧は表示されません。</p>
+<p style="margin:0">このサイトは、厚生労働省「介護サービス情報公表システム」の公表情報をもとに、地域・費用・介護度・医療・介護の質の5つで、入れる施設を点数の高い順に並べます。点数の付け方は「<a href="method.html">点数の付け方</a>」、施設の種類や費用の見方は「<a href="guide.html">施設の選び方</a>」、運営者は「<a href="about.html">運営者・お問い合わせ</a>」にまとめています。</p>
+</div>
+</noscript>
 
 <div class="wrap">
   <aside class="side" aria-label="条件">
@@ -400,6 +414,7 @@ details.more{padding:10px 0 0}
     </ul>
     <h3 id="kimeQ">「介護の質」の点について</h3>
     <p>介護サービス情報公表システムの「運営状況」で、施設が「実施している」と記入したチェック項目の割合と、職員の体制（職員1人当たりの利用者数、介護福祉士の割合、経験5年以上の割合、退職の少なさ）を、このサイトで扱うすべての<span class="punit">都道府県</span>の同じ種類の施設の中で比べた順位です。順位を0〜100点に直しており、真ん中くらいの施設は50点ほど、上位ほど100点に近くなります。施設の自己申告にもとづくもので、実際のケアの良し悪しを直接はかったものではありません。見学や面談で確かめてください。</p>
+    <p class="small">この指標を選んだ理由、重みの決め方、情報がない施設と点が低い施設の違いは「<a href="method.html#quality-basis">点数の付け方</a>」にまとめています。</p>
     <h3 id="reviews">専門職の評価について</h3>
     <p>ケアマネジャー、病院の相談員、地域包括支援センターの職員など、仕事で施設に関わった方から評価を受け付けています。評価を書けるのは、<a href="expert.html">専門職の登録</a>をして、運営者が所属する事業所に電話で在籍を確かめた方だけです。運営者がすべての回答に目を通し、同じ施設に3件以上集まったときだけ、項目ごとの平均と数えた結果を載せます。一人ひとりの回答や自由記述はそのまま載せません。関わった時期が3年より前の回答は集計しません。</p>
     <p>人の名前など個人が分かること、確かめられない断定、伝え聞いた話、施設の関係者による回答は載せません。評価はおすすめの点数や順位には使っていません。</p>
@@ -813,7 +828,7 @@ function run() {
   // 点の基準：「地域」はどこからの近さか、何を重視しているか（感想「誰にとっての点か分からない」）
   { const ws = RE.CONDS.filter(c => (U.重視[c] || 1) > 1).map(c => WLAB(c) + (U.重視[c] >= 3 ? '（とても）' : ''));
     $('basis').innerHTML = (b2 ? `「地域」の点は<b>${esc(b.名称)}</b>と<b>${esc(b2.名称)}</b>を行き来する途中に寄りやすいほど高くなります。` : `「地域」の点は<b>${esc(b.名称)}</b>からの近さです。`) + `<button class="linkbtn" type="button" data-pickmap>中心を地図で変える</button><br>`
-      + `重視：${ws.length ? esc(ws.join('・')) : 'なし（5つを同じ重さで見ています）'}<a href="#sec3" data-step="3">変える</a>`; }
+      + `重視：${ws.length ? esc(ws.join('・')) : 'なし（5つを同じ重さで見ています）'}<a href="#sec3" data-step="3">変える</a>` + '<br><span class="small">点数は、公表情報から計算した「条件との合い具合」の目安です。ケアの良し悪しを直接はかったものではありません。<a href="method.html">点数の付け方</a></span>'; }  // SEO_V1
   // 番号はいつもおすすめの順位。名前でしぼる・並べ替えるのは表示だけで、点数と順位は変えない
   const rank = new Map(list.map((o, k) => [o, k + 1])), q = normName($('fq').value), sk = $('fsort').value;
   const view = q ? list.filter(o => normName(o.f.n).includes(q)) : list.slice();
