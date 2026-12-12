@@ -227,6 +227,12 @@ details.more{padding:10px 0 0}
 .gwho summary{font-size:14px;font-weight:400}
 .gwho ul{margin:6px 0 4px;padding-left:1.2em}.gwho li+li{margin-top:3px}
 .tomap{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:2000;min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;box-shadow:0 2px 10px rgb(0 0 0/.3);cursor:pointer}
+/* ROUTE_V1 2か所目（生活の導線） */
+.via{margin:-4px 0 12px}
+.via .viabody{border-left:3px solid var(--mag);padding:6px 0 2px 10px;margin-top:6px}
+.via .viabtns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.via .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctr.c2 b{background:linear-gradient(var(--mag),var(--mag)) center/100% 3px no-repeat,linear-gradient(var(--mag),var(--mag)) center/3px 100% no-repeat}
 /* reviews v1 */
 .rv{grid-column:2/4;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:14px}
 .rv summary{cursor:pointer;font-weight:700}
@@ -273,6 +279,15 @@ details.more{padding:10px 0 0}
     <div class="stq"><label class="f" for="stq">駅名で探す</label><input type="search" id="stq" placeholder="漢字の駅名" autocomplete="off" enterkeyhint="search" aria-controls="sthits"><ul class="sthits" id="sthits" hidden></ul></div>
     <button class="chip pickbtn" id="pickMap" type="button" aria-pressed="false">地図で場所を選ぶ</button>
     <p class="small" style="margin:0 0 12px">一覧にない場所は、地図を押してそこを中心にできます。「地域」の点は、この中心からの近さで付けます。</p>
+    <div class="via" id="viaBox">
+      <button class="chip" type="button" id="viaAdd" aria-expanded="false">＋ 2か所目を足す（職場・よく使う駅など）</button>
+      <div class="viabody" id="viaBody" hidden>
+        <label class="f">2か所目（職場・よく使う駅など）<select id="base2"></select></label>
+        <div class="stq"><label class="f" for="stq2">2か所目を駅名で選ぶ</label><input type="search" id="stq2" placeholder="漢字の駅名" autocomplete="off" enterkeyhint="search" aria-controls="sthits2"><ul class="sthits" id="sthits2" hidden></ul></div>
+        <div class="viabtns"><button class="chip" type="button" id="pickMap2" aria-pressed="false">地図で2か所目を選ぶ</button><button class="chip" type="button" id="viaDel">2か所目を外す</button></div>
+        <p class="small" style="margin:0">自宅と職場の間など、2か所を行き来する途中に寄りやすい施設ほど「地域」の点が高くなります（行き来からの寄り道の距離で計ります）。</p>
+      </div>
+    </div>
     <h2 class="sh" id="sec2"><i>2</i>入居する方のこと</h2>
     <div class="row">
       <label class="f">要介護度<select id="level"></select></label>
@@ -376,7 +391,7 @@ details.more{padding:10px 0 0}
     </ul>
     <h3 id="kimeHow">5つの点の付け方</h3>
     <ul>
-      <li><b>地域</b>：探す場所の中心で100点、範囲の端で50点。範囲の1.5倍の距離までは候補に残し、遠いほど0点に近づきます。</li>
+      <li><b>地域</b>：探す場所の中心で100点、範囲の端で50点。範囲の1.5倍の距離までは候補に残し、遠いほど0点に近づきます。2か所目（職場など）を選んだときは、2か所を行き来する途中に寄るときの遠回り（寄り道）の半分を距離として同じように数えます。そのため、どちらかの場所の近くと、2か所を結ぶ道の近くの施設が高い点になります。</li>
       <li><b>費用</b>：月額の目安が予算の8割以下なら100点、予算ちょうどで80点、予算の1.2倍で0点。予算を入れないときは、候補の中で安いほど高い点です。</li>
       <li><b>介護度</b>：入居者のうち、要介護度が近い方（前後1段階まで）の割合。7割以上なら100点です。</li>
       <li><b>医療</b>：選んだ医療に対応していれば100点、対応していないものが1つでもあれば0点。施設に確認が要るものは半分に数えます。医療を選ばないときはどの施設も100点なので、順位は変わりません。</li>
@@ -573,6 +588,7 @@ function fillBase() {
   const cur = $('base').value;
   $('base').innerHTML = h;
   if ([...$('base').options].some(o => o.value === cur)) $('base').value = cur;
+  if (viaOn()) fillBase2();
 }
 // いま選んでいる中心がある市町（県名つき）。地図で選んだ地点は分からないので null
 function baseCity() {
@@ -590,6 +606,27 @@ function followHome() {
   if ($('pref').value !== $('spref').value) { $('pref').value = $('spref').value; fillCities(); }
   if (c && [...$('city').options].some(o => o.value === c)) $('city').value = c;
 }
+// 2か所目（職場・よく使う駅など）。地図や駅名で選んだ地点は pick2
+let pick2 = null;
+function pointOf(v, pk) {
+  if (!v) return null;
+  if (v === '地図で選んだ地点') return pk;
+  const s = allStations().find(s => s.名称 === v); if (s) return s;
+  const c = centers[v.replace(/の中心部$/, '')];
+  return c ? {名称: short(v, $('spref').value), 緯度: c[0], 経度: c[1]} : null;
+}
+function fillBase2() {
+  const cur = $('base2').value;
+  const h = [...$('base').children].filter(o => o.value !== '地図で選んだ地点').map(o => o.outerHTML).join('');
+  $('base2').innerHTML = '<option value="">選んでください</option>' + (pick2 ? `<option value="地図で選んだ地点">${esc(pick2.名称)}</option>` : '') + h;
+  if ([...$('base2').options].some(o => o.value === cur)) $('base2').value = cur;
+}
+const viaOn = () => !$('viaBody').hidden;
+function viaOpen(on) { $('viaBody').hidden = !on; $('viaAdd').hidden = on; $('viaAdd').setAttribute('aria-expanded', String(on)); if (on) fillBase2(); }
+function setVia(p) { pick2 = p; viaOpen(true); fillBase2(); $('base2').value = '地図で選んだ地点'; clearPreset(); shown = 20; run(); }
+function clearVia() { pick2 = null; $('base2').value = ''; viaOpen(false); }
+// 「地域」の距離（2か所目があるときは寄り道の半分）
+const effD = (lat, lon) => RE.areaDist(U.基準地点, U.第2地点, lat, lon)[0];
 function basePoint() {
   const v = $('base').value;
   if (v === '地図で選んだ地点' && pick) return pick;
@@ -605,7 +642,7 @@ const normName = t => String(t || '').normalize('NFKC').toLowerCase().replace(/[
 function missHtml(q, r, list, b) {
   const inList = new Set(list.map(o => o.f.id)), inOut = new Set(r.out.map(o => o.f.id));
   // 探す場所から近い順に出す（読み込んだ県が増えると、遠い県の施設が先に並んでしまうため）。場所が不明の施設は最後
-  const far = f => f.lat == null ? Infinity : RE.km(b.緯度, b.経度, f.lat, f.lon);
+  const far = f => f.lat == null ? Infinity : effD(f.lat, f.lon);
   const hits = D.facs.filter(f => !inList.has(f.id) && normName(f.n).includes(q)).map(f => [far(f), f]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   if (!hits.length) return list.some(o => normName(o.f.n).includes(q)) ? '' :
     `<div class="miss">「${esc($('fq').value.trim())}」を名前に含む施設は見つかりませんでした。名前の一部だけ（例：「さくら」）で試すか、ほかの${UNIT}の施設なら、探す場所をその${UNIT}に変えてください。</div>`;
@@ -614,7 +651,7 @@ function missHtml(q, r, list, b) {
     if (inOut.has(f.id)) why = '施設の種類のボタンで表示を外しています';
     else {
       const k = Object.keys(RE.recommend([f], U, D.meta, P).dropped)[0] || '条件に合わない';
-      if (k === '希望の範囲の外' && f.lat != null) { why = `探す場所から約${Math.round(RE.km(b.緯度, b.経度, f.lat, f.lon))}kmで、探す範囲の外です`; go = true; }
+      if (k === '希望の範囲の外' && f.lat != null) { const ad = RE.areaDist(b, U.第2地点, f.lat, f.lon); why = U.第2地点 ? `2か所の行き来からの寄り道が約${Math.round(ad[3])}kmで、探す範囲の外です` : `探す場所から約${Math.round(ad[0])}kmで、探す範囲の外です`; go = true; }
       else why = k;
     }
     return `<li><b>${esc(f.n)}</b>（${esc(f.t)}・${esc(f.c + (f.w || ''))}）：${esc(why)}${go ? `<button class="chip" type="button" data-go="${esc(f.id)}">この施設の場所を中心に探す</button>` : ''}</li>`;
@@ -623,14 +660,14 @@ function missHtml(q, r, list, b) {
 }
 function readForm() {
   const bs = $('budgetSel').value, b = bs === 'other' ? parseFloat($('budget').value) : parseFloat(bs);
-  U = {基準地点: basePoint(), 範囲km: +$('radius').value, 住民票の市町: $('city').value, 要介護度: $('level').value,
+  U = {基準地点: basePoint(), 第2地点: viaOn() ? pointOf($('base2').value, pick2) : null, 範囲km: +$('radius').value, 住民票の市町: $('city').value, 要介護度: $('level').value,
     認知症の診断: $('dementia').checked, 医療: RE.NEEDS.filter((n,i) => $('need'+i).checked),
     月の予算: b > 0 ? Math.round(b * 10000) : null, 負担割合: +$('ratio').value, 負担段階: $('stage').value, 個室希望: $('private').checked,
     重視: U.重視, 質の情報がない施設を別にする: $('sepq').checked};
 }
 function applyPreset(p) {
   const pref = $('spref').value, st = stationOf(pref, p.st);
-  homeTouched = false; pick = null; fillBase();
+  homeTouched = false; pick = null; clearVia(); fillBase();
   if (st) $('base').value = st.名称;
   $('pref').value = pref; fillCities(); followHome();
   $('radius').value = p.範囲km; $('level').value = p.要介護度;
@@ -709,7 +746,7 @@ function card(o, n) {
   const link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : '';
   const notes = o.notes.length ? `<div class="note">${o.notes.map(esc).join('<br>')}</div>` : '';
   return `<article class="card" id="c${n}"><div class="rk${n > 10 ? ' lo' : ''}${n > 99 ? ' w3' : ''}">${n}</div>
-  <div><h3 class="nm">${esc(f.n)}</h3><div class="meta"><span>${esc(f.t)}</span><span>${esc(f.c + (f.w || ''))}</span><span>${o.d.toFixed(1)}km</span>${f.cap ? `<span>定員${esc(f.cap)}人</span>` : ''}${vc ? `<span class="vac${vc.n > 0 ? ' op' : ''}">${vc.short}</span>` : ''}</div></div>
+  <div><h3 class="nm">${esc(f.n)}</h3><div class="meta"><span>${esc(f.t)}</span><span>${esc(f.c + (f.w || ''))}</span><span${o.ad ? ` title="${esc(U.基準地点.名称)}から${o.ad[1].toFixed(1)}km、${esc(U.第2地点.名称)}から${o.ad[2].toFixed(1)}km"` : ''}>${o.ad ? o.ad[1].toFixed(1) + 'km／' + o.ad[2].toFixed(1) + 'km（寄り道' + o.ad[3].toFixed(1) + 'km）' : o.d.toFixed(1) + 'km'}</span>${f.cap ? `<span>定員${esc(f.cap)}人</span>` : ''}${vc ? `<span class="vac${vc.n > 0 ? ' op' : ''}">${vc.short}</span>` : ''}</div></div>
   <div class="tot"><b>${o.total.toFixed(0)}</b><span>総合点</span></div>
   <div class="money">${cost}</div>
   <div class="bars">${RE.CONDS.map(c => bar(o, c)).join('')}</div>
@@ -725,9 +762,13 @@ function card(o, n) {
 const noteHtml = n => esc(n.text) + ((n.links || []).length ? '参考：' + n.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('、') : '');
 // 探す場所の県と、探す範囲（範囲の1.5倍まで）にかかる県のデータを読み込む
 function neededPrefs() {
-  const b = basePoint(), dl = $('radius').value * P.AREA_OUT * 1.05 / 111.2, dk = dl / Math.cos(b.緯度 * Math.PI / 180);
+  const b = basePoint(), b2 = viaOn() ? pointOf($('base2').value, pick2) : null, e = $('radius').value * P.AREA_OUT * 1.05;
+  // 2か所目があるときは、2か所を囲む四角を、寄り道の範囲の幅だけ広げる
+  const L = b2 ? RE.km(b.緯度, b.経度, b2.緯度, b2.経度) : 0, w = b2 ? Math.max(e, Math.sqrt(e * e + e * L)) : e;
+  const la0 = Math.min(b.緯度, b2 ? b2.緯度 : b.緯度), la1 = Math.max(b.緯度, b2 ? b2.緯度 : b.緯度), lo0 = Math.min(b.経度, b2 ? b2.経度 : b.経度), lo1 = Math.max(b.経度, b2 ? b2.経度 : b.経度);
+  const dl = w / 111.2, dk = dl / Math.cos(la1 * Math.PI / 180);
   // box は県の主な部分、boxes は遠く離れた島など（例：東京都の伊豆諸島・小笠原）
-  const hit = x => b.緯度 + dl >= x[0] && b.緯度 - dl <= x[1] && b.経度 + dk >= x[2] && b.経度 - dk <= x[3];
+  const hit = x => la1 + dl >= x[0] && la0 - dl <= x[1] && lo1 + dk >= x[2] && lo0 - dk <= x[3];
   return META.prefs.filter(p => p.name === $('spref').value || hit(p.box) || (p.boxes || []).some(hit)).map(p => p.slug);
 }
 function loadPrefs(slugs) {
@@ -767,10 +808,11 @@ function run() {
   const list = r.out.filter(o => !hidden.has(o.f.g));
   const b = U.基準地点;
   $('headline').textContent = list.length ? `入れる候補 ${list.length}件` : '条件に合う施設がありません';
-  $('sub').textContent = `${b.名称}から${U.範囲km}km・${U.要介護度}${U.月の予算 ? '・予算 月' + RE.yen(U.月の予算) + '円' : ''}`;
+  const b2 = U.第2地点;
+  $('sub').textContent = `${b.名称}${b2 ? '〜' + b2.名称 + 'の行き来' : ''}から${U.範囲km}km・${U.要介護度}${U.月の予算 ? '・予算 月' + RE.yen(U.月の予算) + '円' : ''}`;
   // 点の基準：「地域」はどこからの近さか、何を重視しているか（感想「誰にとっての点か分からない」）
   { const ws = RE.CONDS.filter(c => (U.重視[c] || 1) > 1).map(c => WLAB(c) + (U.重視[c] >= 3 ? '（とても）' : ''));
-    $('basis').innerHTML = `「地域」の点は<b>${esc(b.名称)}</b>からの近さです。<button class="linkbtn" type="button" data-pickmap>中心を地図で変える</button><br>`
+    $('basis').innerHTML = (b2 ? `「地域」の点は<b>${esc(b.名称)}</b>と<b>${esc(b2.名称)}</b>を行き来する途中に寄りやすいほど高くなります。` : `「地域」の点は<b>${esc(b.名称)}</b>からの近さです。`) + `<button class="linkbtn" type="button" data-pickmap>中心を地図で変える</button><br>`
       + `重視：${ws.length ? esc(ws.join('・')) : 'なし（5つを同じ重さで見ています）'}<a href="#sec3" data-step="3">変える</a>`; }
   // 番号はいつもおすすめの順位。名前でしぼる・並べ替えるのは表示だけで、点数と順位は変えない
   const rank = new Map(list.map((o, k) => [o, k + 1])), q = normName($('fq').value), sk = $('fsort').value;
@@ -780,7 +822,7 @@ function run() {
   const vn = [];
   if (q) vn.push(`「${$('fq').value.trim()}」を名前に含む候補：${view.length}件`);
   if (sk === 'cost') vn.push('月額の安い順に並べています（月額は入力した条件での目安）。月額が公表されていない施設は最後です。');
-  if (sk === 'dist') vn.push(`${b.名称}から近い順に並べています。`);
+  if (sk === 'dist') vn.push(b2 ? `${b.名称}と${b2.名称}の行き来からの寄り道が少ない順に並べています。` : `${b.名称}から近い順に並べています。`);
   if (vn.length && view.length) vn.push('左の番号はおすすめの順位です。');
   $('vnote').hidden = !vn.length; $('vnote').textContent = vn.join('　');
   $('miss').innerHTML = q ? missHtml(q, r, list, b) : '';
@@ -790,9 +832,9 @@ function run() {
   // 断り書きのある県を探しているか、探す範囲（候補に残る距離まで）にその県の施設があるときに出す
   const reach = U.範囲km * P.AREA_OUT;
   const pn = META.prefs.filter(p => p.note && (p.name === $('spref').value ||
-    D.facs.some(f => f.lat != null && f.c.startsWith(p.name) && RE.km(b.緯度, b.経度, f.lat, f.lon) <= reach)));
+    D.facs.some(f => f.lat != null && f.c.startsWith(p.name) && effD(f.lat, f.lon) <= reach)));
   // 探す範囲が、このサイトでまだ扱っていない県にかかるとき（prefs.json の outside：扱っていない近くの県の、介護の事業所がある0.05度の升目）
-  const outs = (META.outside || []).filter(o => { for (let i = 0; i < o.cells.length; i += 2) if (RE.km(b.緯度, b.経度, o.cells[i] / 20, o.cells[i + 1] / 20) <= reach) return true; return false; }).map(o => o.name).join('・');
+  const outs = (META.outside || []).filter(o => { for (let i = 0; i < o.cells.length; i += 2) if (effD(o.cells[i] / 20, o.cells[i + 1] / 20) <= reach) return true; return false; }).map(o => o.name).join('・');
   $('prefNotes').hidden = !pn.length && !outs;
   $('prefNotes').innerHTML = (pn.length ? `<div>${esc(pn.map(p => p.name).join('・'))}には、このサイトの候補に入っていない施設などについてのご注意があります。<a href="#chui" class="go" data-pref="${esc((pn.find(p => p.name === $('spref').value) || pn[0]).name)}">ご注意を読む</a></div>` : '') +
     (outs ? `<div>探す範囲が${esc(outs)}にかかっています。${esc(outs)}の施設は、このサイトにまだ載せていないため、候補に出ません。</div>` : '');
@@ -817,14 +859,24 @@ function initMap() {
   lmap.on('click', () => lmap.scrollWheelZoom.enable());
   lmap.getContainer().addEventListener('mouseleave', () => lmap.scrollWheelZoom.disable());
   lmap.on('zoomend', placeTop);
-  lmap.on('click', e => { if (pickMode) return; L.popup().setLatLng(e.latlng).setContent('<button class="chip" type="button" data-center="' + e.latlng.lat.toFixed(5) + ',' + e.latlng.lng.toFixed(5) + '">ここを探す場所の中心にする</button>').openOn(lmap); });
+  lmap.on('click', e => { if (pickMode) return; L.popup().setLatLng(e.latlng).setContent('<button class="chip" type="button" data-center="' + e.latlng.lat.toFixed(5) + ',' + e.latlng.lng.toFixed(5) + '">ここを探す場所の中心にする</button>' + ($('spref').value ? '<br><button class="chip" type="button" data-center2="' + e.latlng.lat.toFixed(5) + ',' + e.latlng.lng.toFixed(5) + '">ここを2か所目（職場など）にする</button>' : '')).openOn(lmap); });
   if ($('map').clientWidth < 700) $('legend').open = false;   // 地図が小さいときは凡例をたたむ
 }
 function goCard(k) { const c = $('c' + k); if (!c) return false; c.scrollIntoView({behavior: 'smooth', block: 'center'}); c.classList.add('hi'); setTimeout(() => c.classList.remove('hi'), 1600); return true; }
+// 2か所を焦点にした楕円（寄り道の半分が e km の線）。地図に描く点の並び
+function viaRing(b, b2, e) {
+  const latM = (b.緯度 + b2.緯度) / 2, lonM = (b.経度 + b2.経度) / 2, ky = 110.57, kx = 111.32 * Math.cos(latM * Math.PI / 180);
+  const dx = (b2.経度 - b.経度) * kx, dy = (b2.緯度 - b.緯度) * ky, c = Math.hypot(dx, dy) / 2, th = Math.atan2(dy, dx);
+  const a = e + c, bb = Math.sqrt(Math.max(a * a - c * c, 0)), pts = [];
+  for (let i = 0; i < 96; i++) { const t = i / 96 * 2 * Math.PI, x = a * Math.cos(t), y = bb * Math.sin(t);
+    pts.push([latM + (x * Math.sin(th) + y * Math.cos(th)) / ky, lonM + (x * Math.cos(th) - y * Math.sin(th)) / kx]); }
+  return pts;
+}
 function fitView() {
   const b = U.基準地点;
   if (wide) { const p = (META.prefs || []).find(x => x.name === $('spref').value);
     if (p && p.box) { lmap.fitBounds([[p.box[0], p.box[2]], [p.box[1], p.box[3]]], {padding: [10, 10]}); return; } }
+  if (U.第2地点) { lmap.fitBounds(L.latLngBounds(viaRing(b, U.第2地点, U.範囲km * P.AREA_OUT)), {padding: [8, 8]}); return; }
   lmap.fitBounds(L.latLng(b.緯度, b.経度).toBounds(U.範囲km * 1000 * P.AREA_OUT * 2), {padding: [8, 8]});
 }
 function drawMap(list) {
@@ -836,16 +888,25 @@ function drawMap(list) {
   const b = U.基準地点, R = U.範囲km * 1000, brown = colorOf('--brown'), mag = colorOf('--mag'), bg = colorOf('--panel');
   lay.clearLayers();
   const rend = L.canvas({padding: .3});   // 円と点を同じ層に描き、円の塗りで点が薄くならないようにする
+  const b2 = U.第2地点;
+  if (b2) {
+    L.polygon(viaRing(b, b2, U.範囲km * P.AREA_OUT), {renderer: rend, color: brown, weight: 1.5, dashArray: '6 6', fill: false, interactive: false}).addTo(lay);
+    L.polygon(viaRing(b, b2, U.範囲km), {renderer: rend, color: brown, weight: 2, fillColor: '#fff', fillOpacity: .22, interactive: false}).addTo(lay);
+    L.polyline([[b.緯度, b.経度], [b2.緯度, b2.経度]], {renderer: rend, color: mag, weight: 2, dashArray: '2 6', interactive: false}).addTo(lay);
+  } else {
   L.circle([b.緯度, b.経度], {renderer: rend, radius: R * P.AREA_OUT, color: brown, weight: 1.5, dashArray: '6 6', fill: false, interactive: false}).addTo(lay);
   L.circle([b.緯度, b.経度], {renderer: rend, radius: R, color: brown, weight: 2, fillColor: '#fff', fillOpacity: .22, interactive: false}).addTo(lay);
+  }
   list.forEach((o, i) => { if (i < 10 || o.f.lat == null) return; const k = i + 1;
     L.circleMarker([o.f.lat, o.f.lon], {renderer: rend, radius: 4, weight: 1, color: bg, fillColor: brown, fillOpacity: .8})
       .bindPopup(`${k}位　${esc(o.f.n)}<br><span class="small">${esc(GSHORT[o.f.g] || '')}　総合${o.total.toFixed(0)}点</span>` + ($('c' + k) ? `<br><button class="chip" type="button" data-card="${k}">説明を見る</button>` : '<br><span class="small">一覧の「もっと見る」で説明が出ます</span>'))
       .addTo(lay); });
   L.marker([b.緯度, b.経度], {interactive: false, keyboard: false, zIndexOffset: 5000,
     icon: L.divIcon({className: 'ctr', iconSize: [22, 22], iconAnchor: [11, 11], html: `<b></b><span>${esc(b.名称)}</span>`})}).addTo(lay);
+  if (b2) L.marker([b2.緯度, b2.経度], {interactive: false, keyboard: false, zIndexOffset: 4999,
+    icon: L.divIcon({className: 'ctr c2', iconSize: [22, 22], iconAnchor: [11, 11], html: `<b></b><span>${esc(b2.名称)}</span>`})}).addTo(lay);
   topData = list.slice(0, 10).map((o, i) => ({k: i + 1, f: o.f})).filter(t => t.f.lat != null);
-  const key = [b.緯度, b.経度, U.範囲km, wide, P.AREA_OUT].join();
+  const key = [b.緯度, b.経度, b2 ? b2.緯度 + ',' + b2.経度 : '', U.範囲km, wide, P.AREA_OUT].join();
   if (key !== lastView) { lastView = key; fitView(); }
   placeTop(mag);
   $('zoom').textContent = wide ? '探す範囲に戻る' : UNIT + 'の全体を見る';
@@ -864,6 +925,8 @@ function placeTop(mag) {
   // 中心の十字と、その右上の名前の上には置かない
   const c0 = lmap.latLngToLayerPoint([U.基準地点.緯度, U.基準地点.経度]), placed = [c0], D0 = 24;
   for (let x = 30; x < 30 + 13 * String(U.基準地点.名称).length; x += 14) placed.push(c0.add(L.point(x, -10)));
+  if (U.第2地点) { const c2 = lmap.latLngToLayerPoint([U.第2地点.緯度, U.第2地点.経度]); placed.push(c2);
+    for (let x = 30; x < 30 + 13 * String(U.第2地点.名称).length; x += 14) placed.push(c2.add(L.point(x, -10))); }
   topData.forEach(t => {
     const ll0 = L.latLng(t.f.lat, t.f.lon), p0 = lmap.latLngToLayerPoint(ll0);
     const free = q => placed.every(r => r.distanceTo(q) >= D0);
@@ -882,8 +945,9 @@ function placeTop(mag) {
 }
 $('zoom').addEventListener('click', () => { wide = !wide; if (last) drawMap(last.out.filter(o => !hidden.has(o.f.g))); });
 $('mapwrap').addEventListener('click', e => {
-  const c = e.target.closest('[data-center]'), d = e.target.closest('[data-card]');
+  const c = e.target.closest('[data-center]'), d = e.target.closest('[data-card]'), c2 = e.target.closest('[data-center2]');
   if (d) { lmap.closePopup(); goCard(+d.dataset.card); return; }
+  if (c2) { const [lat, lon] = c2.dataset.center2.split(',').map(Number); lmap.closePopup(); setPickMode(false); setVia({名称: '地図で選んだ2か所目', 緯度: lat, 経度: lon}); return; }
   if (!c) return;
   const [lat, lon] = c.dataset.center.split(',').map(Number); centerAt(lat, lon);
 });
@@ -920,15 +984,39 @@ function centerAtStation(s) {
   clearPreset(); shown = 20; run();
 }
 $('stq').addEventListener('focus', loadStations);
+$('viaAdd').addEventListener('click', () => { viaOpen(true); $('stq2').focus(); });
+$('viaDel').addEventListener('click', () => { if (pickTarget === 2) setPickMode(false); clearVia(); shown = 20; run(); $('viaAdd').focus(); });
+$('pickMap2').addEventListener('click', () => { const on = !(pickMode && pickTarget === 2); setPickMode(on, 2); if (on) $('mapwrap').scrollIntoView({behavior: 'smooth', block: 'center'}); });
+$('base2').addEventListener('change', e => { e.stopPropagation(); clearPreset(); shown = 20; run(); });
+function showStations2() {
+  const q = $('stq2').value.trim(), ul = $('sthits2');
+  if (!q) { ul.hidden = true; ul.innerHTML = ''; return; }
+  if (!STN) { ul.hidden = false; ul.innerHTML = '<li><span class="small" style="padding:8px 10px;display:block">駅の一覧を読み込み中…</span></li>'; loadStations().then(() => { if ($('stq2').value.trim() === q) showStations2(); }); return; }
+  const hits = stationHits(q); ul.hidden = false;
+  ul.innerHTML = hits.length ? hits.map((s, i) => `<li><button type="button" data-st="${i}">${esc(s[0])}駅<span class="small">${esc(s[5])}／${esc(s[3] + s[4])}</span></button></li>`).join('')
+    : `<li><span class="small" style="padding:8px 10px;display:block">「${esc(q)}」に合う駅は見つかりませんでした。漢字の駅名で入れてください。</span></li>`;
+  ul._hits = hits;
+}
+// 画面のテスト用（いまの条件と結果を読むだけ）
+window.KS = {get U() { return U; }, get last() { return last; }, get pick() { return [pickMode, pickTarget]; }, get map() { return lmap; }};
+const viaStation = s => { $('sthits2').hidden = true; $('stq2').value = ''; setVia({名称: s[0] + '駅の付近', 緯度: s[1], 経度: s[2]}); };
+$('stq2').addEventListener('focus', loadStations);
+$('stq2').addEventListener('input', e => { e.stopPropagation(); showStations2(); });
+$('stq2').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const h = $('sthits2')._hits || []; if (h[0]) viaStation(h[0]); } if (e.key === 'Escape') $('sthits2').hidden = true; });
+$('sthits2').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) viaStation($('sthits2')._hits[+b.dataset.st]); });
 $('stq').addEventListener('input', e => { e.stopPropagation(); showStations(); });
 $('stq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const h = $('sthits')._hits || []; const f = h.find(s => META.prefs.some(p => p.name === s[3])); if (f) centerAtStation(f); } if (e.key === 'Escape') $('sthits').hidden = true; });
 $('sthits').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) centerAtStation($('sthits')._hits[+b.dataset.st]); });
-function setPickMode(on) {
-  pickMode = on; $('pickMap').setAttribute('aria-pressed', String(on)); $('mapwrap').classList.toggle('picking', on);
-  $('maphint').classList.toggle('on', on); $('maphint').textContent = on ? '探したい場所を地図で押してください' : '地図を押すと、そこを中心に探せます';
-  $('pickMap').textContent = on ? '地図で選ぶのをやめる' : '地図で場所を選ぶ';
+let pickTarget = 1;
+function setPickMode(on, t) {
+  pickTarget = on ? (t || 1) : 1; const two = on && pickTarget === 2;
+  pickMode = on; $('pickMap').setAttribute('aria-pressed', String(on && !two)); $('mapwrap').classList.toggle('picking', on);
+  $('pickMap2').setAttribute('aria-pressed', String(two)); $('pickMap2').textContent = two ? '地図で選ぶのをやめる' : '地図で2か所目を選ぶ';
+  $('maphint').classList.toggle('on', on); $('maphint').textContent = two ? '2か所目（職場など）を地図で押してください' : on ? '探したい場所を地図で押してください' : '地図を押すと、そこを中心に探せます';
+  $('pickMap').textContent = on && !two ? '地図で選ぶのをやめる' : '地図で場所を選ぶ';
 }
 function centerAt(lat, lon) {
+  if (pickMode && pickTarget === 2) { setPickMode(false); setVia({名称: '地図で選んだ2か所目', 緯度: lat, 経度: lon}); return; }
   if (!$('spref').value) { if (lmap) lmap.closePopup(); setPickMode(false); centerHere(lat, lon, '地図で選んだ地点'); return; }
   if (lmap) lmap.closePopup(); wide = false; setPickMode(false);
   pick = {名称:'地図で選んだ地点', 緯度:lat, 経度:lon}; fillBase(); $('base').value = '地図で選んだ地点'; clearPreset(); shown = 20; run();
@@ -982,7 +1070,7 @@ function geoPref() {
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-geo]')) geoPref(); });
 $('askPref').addEventListener('change', () => { if (!$('askPref').value) return; $('spref').value = $('askPref').value; $('spref').dispatchEvent(new Event('change')); });
-$('pickMap').addEventListener('click', () => { setPickMode(!pickMode); if (pickMode) $('mapwrap').scrollIntoView({behavior: 'smooth', block: 'center'}); });
+$('pickMap').addEventListener('click', () => { setPickMode(!(pickMode && pickTarget === 1)); if (pickMode) $('mapwrap').scrollIntoView({behavior: 'smooth', block: 'center'}); });
 // 選ぶあいだは、施設の印の上を押しても、その場所を中心にする（地図より先に受け取る）
 $('mapwrap').addEventListener('click', e => {
   if (!pickMode || !lmap || !$('map').contains(e.target) || e.target.closest('.leaflet-control')) return;
@@ -995,7 +1083,7 @@ mapRO.observe($('map'));
 function clearPreset() { document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', 'false')); }
 document.querySelector('.side').addEventListener('input', e => { if (e.target.type === 'range') { const k = e.target.id.slice(2); P[k] = +e.target.value; syncTune(); } else clearPreset();
   shown = 20; if (!['spref', 'base', 'pref', 'city'].includes(e.target.id)) run(); });   // 県・中心・住民票の欄は、下の change で欄をそろえてから計算する
-$('spref').addEventListener('change', () => { pick = null; fillBase(); const st = stationOf($('spref').value, 0); if (st) $('base').value = st.名称;
+$('spref').addEventListener('change', () => { pick = null; clearVia(); fillBase(); const st = stationOf($('spref').value, 0); if (st) $('base').value = st.名称;
   followHome(); prefChosen(); geoSay(''); clearPreset(); renderPresets(); run(); });
 $('base').addEventListener('change', () => { followHome(); run(); });
 $('pref').addEventListener('change', () => { homeTouched = true; fillCities(); run(); });

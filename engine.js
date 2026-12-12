@@ -63,11 +63,21 @@ var RE = (function () {
     return [true, '', notes];
   }
 
+  // 2か所（例：自宅と職場）を選んだときの「地域」の距離：A→施設→B と A→B の差（寄り道）の半分。
+  // 2か所が同じなら1か所のときの距離と同じになる。点の付け方（範囲で100→50点、範囲の1.5倍で0点）は1か所のときと同じ
+  function areaDist(b, b2, lat, lon) {
+    var dA = km(b['緯度'], b['経度'], lat, lon);
+    if (!b2) return [dA];
+    var dB = km(b2['緯度'], b2['経度'], lat, lon), dAB = km(b['緯度'], b['経度'], b2['緯度'], b2['経度']);
+    return [Math.max(0, (dA + dB - dAB) / 2), dA, dB, dA + dB - dAB];
+  }
   function scoreArea(f, u, P) {
-    var b = u['基準地点'], d = km(b['緯度'], b['経度'], f.lat, f.lon), R = u['範囲km'], s;
+    var b = u['基準地点'], b2 = u['第2地点'] || null, ad = areaDist(b, b2, f.lat, f.lon), d = ad[0], R = u['範囲km'], s;
     if (d <= R) s = 100 - (100 - P.AREA_EDGE) * d / R;
     else if (d <= R * P.AREA_OUT) s = P.AREA_EDGE * (1 - (d - R) / (R * (P.AREA_OUT - 1)));
     else return [null, d, ''];
+    if (b2) return [s, d, b['名称'] + 'から直線で' + ad[1].toFixed(1) + 'km、' + b2['名称'] + 'から' + ad[2].toFixed(1) + 'km。2か所の行き来からの寄り道は' + ad[3].toFixed(1) + 'km' +
+      (d <= R ? '' : '（寄り道の半分が希望の' + R + 'kmより遠い）'), ad];
     return [s, d, b['名称'] + 'から直線で' + d.toFixed(1) + 'km' + (d <= R ? '' : '（希望の' + R + 'kmの外）')];
   }
 
@@ -179,7 +189,7 @@ var RE = (function () {
       var c = scoreCost(f, u, M, P), cr = scoreCare(f, u, P), md = scoreMedical(f, u, M), q = scoreQuality(f);
       var qv = q[0] == null ? null : quality(f, P);
       if (qv == null && u['質の情報がない施設を別にする']) return drop('質の情報がないため別の一覧');
-      out.push({ f: f, d: a[1], info: c[1], notes: e[2].concat(c[2]), med: md[3],
+      out.push({ f: f, d: a[1], ad: a[3] || null, info: c[1], notes: e[2].concat(c[2]), med: md[3],
         s: { '地域': a[0], '費用': c[0], '介護度': cr[0], '医療対応': md[0], '介護の質': qv },
         why: { '地域': a[2], '介護度': cr[1], '医療対応': md[1], '介護の質': q[1] }, med_sure: md[2] });
     });
@@ -209,6 +219,6 @@ var RE = (function () {
     return { out: out, dropped: dropped };
   }
 
-  return { LEVELS: LEVELS, CONDS: CONDS, NEEDS: NEEDS, DEF: DEF, GROUP_NAME: GROUP_NAME, recommend: recommend, km: km, yen: yen };
+  return { LEVELS: LEVELS, CONDS: CONDS, NEEDS: NEEDS, DEF: DEF, GROUP_NAME: GROUP_NAME, recommend: recommend, km: km, areaDist: areaDist, yen: yen };
 })();
 if (typeof module !== 'undefined') module.exports = RE;
