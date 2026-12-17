@@ -4,7 +4,7 @@
 // 入力した条件（場所・要介護度・予算・医療・重視・候補から外した施設）を送る呼び出しは、どこにも書かない。
 // プライバシーポリシーの説明は class="ga-on"（使うときだけ出す）と class="ga-off"（使わないときだけ出す）で切り替える。
 (() => {
-  const GA_ID = '';
+  const GA_ID = 'G-PMJ3FDZC5P';
   const on = /^G-[A-Z0-9]{4,}$/.test(GA_ID);
   const notes = () => {
     document.querySelectorAll('.ga-on').forEach(e => { e.hidden = !on; });
