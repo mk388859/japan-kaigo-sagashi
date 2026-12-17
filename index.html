@@ -370,6 +370,32 @@ details.more{padding:10px 0 0}
 }
 .cv2 details.dt2 summary .small{font-weight:400}
 .g-特養{background:#3b7d6e}.g-老健{background:#2f6f9f}.g-介護医療院{background:#8a4f9e}.g-GH{background:#c0702a}.g-特定施設{background:#b23a6b}.g-住宅型{background:#6b7a2a}.g-サ高住{background:#4b6584}.g-ケアハウス{background:#8a6d3b}
+
+/* COLOR_V1 色の役割: ピンク=押すところ、藍=点数、茶=注意、緑=空き・安心 */
+:root{--mute:light-dark(#3b4b53,#c3d2d8);--mag:light-dark(#b0145f,#ff6fb5);--score:light-dark(#2d5f86,#8cbfe6);--ok:light-dark(#2e7d4f,#7fcf9f);--mapc:light-dark(#3d5866,#b4ccd8)}
+.cv2 .tot{background:conic-gradient(var(--score) calc(var(--p)*1%),var(--na) 0)}
+.cv2 .tot span{font-size:11px}
+.cv2 .key .mini i,.bar .tr i,.rv .tr i{background:var(--score)}
+.cv2 .key .kl,.cv2 .key .ks{font-size:13px}
+.cv2 .tag.op{border-color:color-mix(in srgb,var(--ok) 60%,var(--line));background:color-mix(in srgb,var(--ok) 10%,var(--panel))}
+.trust li::before{background-color:var(--ok)}
+.lead li::before{background:var(--mute)}
+.cv2 .ticon{background:color-mix(in srgb,var(--sea) 45%,var(--panel));color:var(--ink);border:1px solid color-mix(in srgb,var(--sea) 70%,var(--line))}
+.sh i,.steps i{background:var(--ink);color:var(--bg)}
+.steps .si{background:color-mix(in srgb,var(--sea) 40%,var(--panel));color:var(--ink)}
+.steps a:hover,.chip:hover{border-color:var(--mag)}
+.w button[aria-pressed=true],.wchip[data-w="2"],.wrow .wchip[aria-pressed=true]{background:color-mix(in srgb,var(--mag) 12%,var(--panel));border:2px solid var(--mag);color:var(--ink);font-weight:700}
+.wchip[data-w="3"],.wrow+.wrow .wchip[aria-pressed=true]{background:var(--mag);border:2px solid var(--mag);color:#fff;font-weight:700}
+.tune input[type=range]{accent-color:var(--mag)}
+.leaflet-popup-content .chip:hover,.leaflet-popup-content .chip:focus-visible{background:var(--mag);border-color:var(--mag)}
+.sthits button:hover,.sthits button:focus{background:color-mix(in srgb,var(--mag) 10%,transparent)}
+.prefask{border-color:var(--mag)}
+.chui details[data-now] summary::after{color:var(--mute)}
+.via .viabody{border-left-color:var(--mapc)}
+.ctr.c2 b{background:linear-gradient(var(--ink),var(--ink)) center/100% 3px no-repeat,linear-gradient(var(--ink),var(--ink)) center/3px 100% no-repeat}
+.legend i.ring{border-color:var(--mapc)}.legend i.dash{border-color:var(--mapc)}
+.legend i.dotl{width:10px;height:10px;margin:0 3px;background:var(--panel);border:2px solid var(--mapc)}
+.pin{box-shadow:0 0 0 1px var(--mag),0 1px 3px rgb(0 0 0/.35)}
 </style>
 
 </head>
@@ -481,7 +507,7 @@ details.more{padding:10px 0 0}
       <p class="geomsg" role="status"></p>
       <p class="small">下の地図を押して選ぶこともできます。現在地は、ボタンを押したときだけ使い、お使いの端末の外には送りません。選んだ<span class="punit">都道府県</span>は、次に開いたときのためにこの端末に覚えておきます。</p>
     </div>
-    <div class="mapbox" id="mapwrap"><div id="map" aria-label="施設の地図"></div><div class="maphint" id="maphint">地図を押すと、そこを中心に探せます</div><button class="chip zoom" id="zoom" type="button">府県の全体を見る</button><details class="legend" id="legend" open><summary>地図の見方</summary><div><i class="pinl">1</i>おすすめ上位10（押すと説明へ）</div><div><i style="background:var(--brown)"></i>ほかの入れる候補</div><div><i class="cross"></i>探す場所の中心</div><div><i class="ring"></i>探す範囲</div><div><i class="dash"></i>範囲の外でも、点を下げて候補に残す所</div></details></div>
+    <div class="mapbox" id="mapwrap"><div id="map" aria-label="施設の地図"></div><div class="maphint" id="maphint">地図を押すと、そこを中心に探せます</div><button class="chip zoom" id="zoom" type="button">府県の全体を見る</button><details class="legend" id="legend" open><summary>地図の見方</summary><div><i class="pinl">1</i>おすすめ上位10（押すと説明へ）</div><div><i class="dotl"></i>ほかの入れる候補</div><div><i class="cross"></i>探す場所の中心</div><div><i class="ring"></i>探す範囲</div><div><i class="dash"></i>範囲の外でも、点を下げて候補に残す所</div></details></div>
     <div class="sum"><h2 id="headline">読み込み中…</h2><span class="small" id="sub"></span></div>
     <div class="pnote" id="prefNotes" hidden></div>
     <p class="basis" id="basis"></p>
@@ -1083,20 +1109,20 @@ function drawMap(list) {
   if (box.clientWidth < 100 || box.clientHeight < 100) return; // 画面に出る前（幅0）のときは描かない
   if (!lmap) initMap();
   if (lmap.getMinZoom() !== 6) lmap.setMinZoom(6);
-  const b = U.基準地点, R = U.範囲km * 1000, brown = colorOf('--brown'), mag = colorOf('--mag'), bg = colorOf('--panel');
+  const b = U.基準地点, R = U.範囲km * 1000, brown = colorOf('--mapc'), mag = colorOf('--mag'), bg = colorOf('--panel'); /* COLOR_V1 範囲と候補は灰青 */
   lay.clearLayers();
   const rend = L.canvas({padding: .3});   // 円と点を同じ層に描き、円の塗りで点が薄くならないようにする
   const b2 = U.第2地点;
   if (b2) {
     L.polygon(viaRing(b, b2, U.範囲km * P.AREA_OUT), {renderer: rend, color: brown, weight: 1.5, dashArray: '6 6', fill: false, interactive: false}).addTo(lay);
     L.polygon(viaRing(b, b2, U.範囲km), {renderer: rend, color: brown, weight: 2, fillColor: '#fff', fillOpacity: .22, interactive: false}).addTo(lay);
-    L.polyline([[b.緯度, b.経度], [b2.緯度, b2.経度]], {renderer: rend, color: mag, weight: 2, dashArray: '2 6', interactive: false}).addTo(lay);
+    L.polyline([[b.緯度, b.経度], [b2.緯度, b2.経度]], {renderer: rend, color: brown, weight: 2, dashArray: '2 6', interactive: false}).addTo(lay);
   } else {
   L.circle([b.緯度, b.経度], {renderer: rend, radius: R * P.AREA_OUT, color: brown, weight: 1.5, dashArray: '6 6', fill: false, interactive: false}).addTo(lay);
   L.circle([b.緯度, b.経度], {renderer: rend, radius: R, color: brown, weight: 2, fillColor: '#fff', fillOpacity: .22, interactive: false}).addTo(lay);
   }
   list.forEach((o, i) => { if (i < 10 || o.f.lat == null) return; const k = i + 1;
-    L.circleMarker([o.f.lat, o.f.lon], {renderer: rend, radius: 4, weight: 1, color: bg, fillColor: brown, fillOpacity: .8})
+    L.circleMarker([o.f.lat, o.f.lon], {renderer: rend, radius: 4, weight: 2, color: brown, fillColor: bg, fillOpacity: 1})
       .bindPopup(`${k}位　${esc(o.f.n)}<br><span class="small">${esc(GSHORT[o.f.g] || '')}　総合${o.total.toFixed(0)}点</span>` + ($('c' + k) ? `<br><button class="chip" type="button" data-card="${k}">説明を見る</button>` : '<br><span class="small">一覧の「もっと見る」で説明が出ます</span>'))
       .addTo(lay); });
   L.marker([b.緯度, b.経度], {interactive: false, keyboard: false, zIndexOffset: 5000,
