@@ -93,6 +93,8 @@ service cloud.firestore {
       allow list: if signedIn() && (resource.data.uid == me() || isAdmin());
       allow create: if isApproved()
         && validReview(request.resource.data, rid)
+        // SECURITY_V1 運営者の欄は、書く人が入れられない
+        && !request.resource.data.keys().hasAny(['reason', 'checkedAt', 'checkedBy'])
         && request.resource.data.createdAt == request.time;
       // 本人：書き直すと審査待ちに戻る。運営者の欄は変えられない
       allow update: if (isApproved()

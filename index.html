@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="全国の介護施設・高齢者向け住宅51,578件から、地域・費用・介護度・医療・介護の質の5つで、入れる施設を点数順に並べます。">
 <title>介護施設さがし（全国）</title>
@@ -619,6 +620,8 @@ const $ = id => document.getElementById(id);
 const AD_CLIENT = 'ca-pub-2163053888135626';  // アドセンスの番号（head の script と同じ）
 const AD_SLOTS = {ad1: '', ad2: ''}; // 一覧の下、このサイトについての終わり（広告ユニットの番号）
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// SECURITY_V1 外へのリンクは http/https だけ（施設のサイトの URL は運営者が国のシステムに書いたもの）
+const safeUrl = u => /^https?:\/\/[^\s]+$/i.test(String(u ?? '').trim()) ? String(u).trim() : '';
 // 県ごとの駅（探す場所の中心の候補と、例の出発点）。市町・区の「中心部」はデータから作る。47都道府県ぶん記入済み（まだ載せていない県の分は使われない）
 const STATIONS = {
   三重県: [{名称:'津駅の付近',市町:'三重県津市',緯度:34.734,経度:136.51},{名称:'近鉄四日市駅の付近',市町:'三重県四日市市',緯度:34.9667,経度:136.6186},{名称:'伊勢市駅の付近',市町:'三重県伊勢市',緯度:34.4912,経度:136.7096}],
@@ -929,8 +932,8 @@ const maintNote = () => KOUHYOU_MAINT ? `<span class="maint">${KOUHYOU_MAINT}</s
 // EVIDENCE_V1 点の根拠：国の公表システムのページ（概要・事業所の詳細・運営状況）と、介護の質の点の元の数字（json の ev）
 const upc = p => '上から' + Math.max(1, Math.round(100 - p)) + '%';
 function pubLinks(f) {
-  if (!f.pub) return '';
-  const a = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+  if (!safeUrl(f.pub)) return '';
+  const a = (u, t) => `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${t}</a>`;
   if (!/_kani=true/.test(f.pub)) return a(f.pub, '国の公表システムのページ') + maintNote();
   return '国の公表システム：' + [a(f.pub, '概要'), a(f.pub.replace('_kani=true', '_kihon=true'), '事業所の詳細（職員・入居者・料金）'),
     a(f.pub.replace('_kani=true', '_unei=true'), '運営状況（取り組み）')].join('・') + maintNote();
@@ -965,7 +968,7 @@ function card(o, n) { // CARD_V2 最初は費用・場所・介護の質の3つ�
     : `<div class="key kq"><span class="kl">${svg('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>')}介護の質</span><b class="kv">${Math.round(q)}<small>点</small></b><div class="mini"><i style="width:${Math.max(2, q)}%"></i></div></div>`;
   const tags = [vc ? `<span class="tag${vc.n > 0 ? ' op' : ''}">${vc.short}</span>` : '', f.cap ? `<span class="tag">定員${esc(f.cap)}人</span>` : '',
     oy ? `<span class="tag warn">公表情報が${oy}年以上前</span>` : ''].join('');
-  const link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : '';
+  const link = (u, t) => safeUrl(u) ? `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${t}</a>` : '';
   const notes = o.notes.length ? `<div class="note">${o.notes.map(esc).join('<br>')}</div>` : '';
   const rv = revHtml(f), rvAsk = /class="rv"><p class="ask"/.test(rv);
   return `<article class="card cv2" id="c${n}">
@@ -974,7 +977,7 @@ function card(o, n) { // CARD_V2 最初は費用・場所・介護の質の3つ�
   <div class="tot" style="--p:${Math.max(0, Math.min(100, o.total)).toFixed(0)}"><b>${o.total.toFixed(0)}</b><span>総合点</span></div>
   <div class="keys">${kc}${kp}${kq}</div>
   ${tags ? `<div class="tags">${tags}</div>` : ''}
-  ${f.pd || (f.ev && f.ev.w) || f.pub ? `<p class="src">${f.ev && f.ev.w ? '情報の時点 ' + ymd(f.ev.w) + '（施設が記入）' : f.pd ? '情報の時点 ' + ymd(f.pd) + '（国が公表）' : '国の公表情報'}${f.pub ? `<a href="${esc(f.pub)}" target="_blank" rel="noopener">国のページで確かめる</a>${maintNote()}` : ''}</p>` : ''}
+  ${f.pd || (f.ev && f.ev.w) || f.pub ? `<p class="src">${f.ev && f.ev.w ? '情報の時点 ' + ymd(f.ev.w) + '（施設が記入）' : f.pd ? '情報の時点 ' + ymd(f.pd) + '（国が公表）' : '国の公表情報'}${safeUrl(f.pub) ? `<a href="${esc(safeUrl(f.pub))}" target="_blank" rel="noopener">国のページで確かめる</a>${maintNote()}` : ''}</p>` : ''}
   <details class="dt2"><summary>くわしく見る<span class="small">　点の内訳と根拠・住所・電話など</span></summary>
   <div class="sub2">点の内訳（それぞれ0〜100点）</div>
   <div class="bars">${RE.CONDS.map(c => bar(o, c)).join('')}</div>
@@ -986,7 +989,7 @@ function card(o, n) { // CARD_V2 最初は費用・場所・介護の質の3つ�
   <dt>データ</dt><dd>5条件のうち ${o.sure} つは公表データで確かめられた点です</dd></dl>${notes}${rvAsk ? rv : ''}</details>${rvAsk ? '' : rv}</article>`;
 }
 // 県ごとの断り書き（例：住宅型有料老人ホームが公表システムに載っていない県）。prefs.json の note から
-const noteHtml = n => esc(n.text) + ((n.links || []).length ? '参考：' + n.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('、') : '');
+const noteHtml = n => esc(n.text) + ((n.links || []).length ? '参考：' + n.links.filter(l => safeUrl(l.url)).map(l => `<a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('、') : '');
 // 探す場所の県と、探す範囲（範囲の1.5倍まで）にかかる県のデータを読み込む
 function neededPrefs() {
   const b = basePoint(), b2 = viaOn() ? pointOf($('base2').value, pick2) : null, e = $('radius').value * P.AREA_OUT * 1.05;
