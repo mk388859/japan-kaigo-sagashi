@@ -54,6 +54,7 @@ await t('他人のふりをして書けない', assertFails(setDoc(doc(B, `revie
 await t('点が6だと書けない', assertFails(setDoc(doc(A, `reviews/alice_${FAC}`), { ...rev('alice'), scores: [6, 4, 0, 3, 5, 4, 3] })));
 await t('来年の年は書けない', assertFails(setDoc(doc(A, `reviews/alice_${FAC}`), { ...rev('alice'), year: 2099 })));
 await t('最初から掲載可にはできない', assertFails(setDoc(doc(A, `reviews/alice_${FAC}`), { ...rev('alice'), status: 'ok' })));
+await t('新しく書くとき運営者の欄は入れられない', assertFails(setDoc(doc(A, 'reviews/alice_2470503605-00-510'), { ...rev('alice'), facId: '2470503605-00-510', checkedBy: 'boss', checkedAt: now })));  // SECURITY_V1
 await t('選択肢にない答えは書けない', assertFails(setDoc(doc(A, `reviews/alice_${FAC}`), { ...rev('alice'), fit: ['お金持ち'] })));
 await t('確認にチェックがないと書けない', assertFails(setDoc(doc(A, `reviews/alice_${FAC}`), { ...rev('alice'), confirm: false })));
 await t('自分の評価は読める', assertSucceeds(getDoc(doc(A, `reviews/alice_${FAC}`))));

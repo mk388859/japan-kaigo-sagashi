@@ -22,7 +22,7 @@ const login = (page, sub, email) => page.evaluate(([s, e]) => window.__fb.F.sign
   await ex.waitForSelector('#ap');
   await ex.fill('[name=name]', '山田 花子'); await ex.fill('[name=license]', '24012345');
   await ex.fill('[name=office]', 'つばめ居宅介護支援事業所'); await ex.fill('[name=officeNo]', '2470100001'); await ex.fill('[name=city]', '三重県津市');
-  await ex.check('#ap input[type=checkbox]');
+  for (const c of await ex.$$('#ap input[type=checkbox]')) await c.check();  // 同意が2つ（PR #42）
   await ex.screenshot({ path: SH + '2_apply.png', fullPage: true });
   await ex.click('#ap button.btn'); await ex.waitForSelector('.st.pending'); await ex.screenshot({ path: SH + '3_pending.png', fullPage: true }); step('申請して審査待ち');
   if (await ex.$('#rv')) throw new Error('承認前に評価の欄が出た');
