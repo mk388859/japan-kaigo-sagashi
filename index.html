@@ -286,6 +286,7 @@ details.more{padding:10px 0 0}
 /* reviews v1 */
 .rv{grid-column:2/4;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:14px}
 .rv summary{cursor:pointer;font-weight:700}
+.fask{border-top:1px solid var(--line);margin:10px 0 0;padding-top:8px;font-size:13px;color:var(--mute)}
 .rv summary .small{font-weight:400}
 .rv table{border-collapse:collapse;width:100%;margin:6px 0}
 .rv td{padding:3px 0;vertical-align:middle}
@@ -956,6 +957,12 @@ function qualWhy(o) {
   const w = Math.round(P.Q_WEIGHT * 10);
   return `<ul class="evq">${rows.join('')}</ul><span class="small">${f.qp != null && f.sp != null ? `取り組み${w}・職員の体制${10 - w}の割合で合わせて0〜100点にしています。` : ''}「上から」は同じ種類の施設の中でよい方からの位置です（辞めた職員と1人当たりの利用者は少ないほうを上にしています）。数字は施設が国の公表システムに記入したものです。<a href="method.html#quality-basis">介護の質の点の根拠</a></span>`;
 }
+// REPORT_V1 施設の方向け：運営者（Katan）の無料の簡易レポートの申し込み。施設の名前・種類・住所を、お問い合わせのフォームの初めの値として渡す。点数と順位には関わらない
+const REPORT_URL = 'https://mk388859.github.io/katan/contact.html';
+function reportAsk(f) {
+  const u = REPORT_URL + '?' + new URLSearchParams({topic: 'report', facility: f.n, kind: f.t, address: f.a.slice(0, 100)});
+  return `<p class="fask">施設の方へ：<a href="${esc(u)}" target="_blank" rel="noopener">この施設の無料レポートを請求する</a><br>このサイトの運営者が「Katan」の名前で、公開データから作ります。ご利用の有無は、点数や並び順に関係しません。</p>`;
+}
 function card(o, n) { // CARD_V2 最初は費用・場所・介護の質の3つ。残りは「くわしく見る」
   const f = o.f, i = o.info, oy = oldYears(f), vc = vacancy(f), q = o.s['介護の質'];
   const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -985,7 +992,7 @@ function card(o, n) { // CARD_V2 最初は費用・場所・介護の質の3つ�
   <dt>住所</dt><dd>${esc(f.a)}</dd>${f.tel ? `<dt>電話</dt><dd>${esc(f.tel)}</dd>` : ''}${vc ? `<dt>空きの目安</dt><dd>${esc(vc.long)}</dd>` : ''}${f.wait ? `<dt>待機者</dt><dd>${esc(f.wait)}人${vc && vc.same ? '（空きの目安と同じ時点）' : ''}</dd>` : ''}
   ${f.cn ? `<dt>費用の注意</dt><dd>${esc(f.cn)}</dd>` : ''}
   ${whenRows(f, oy)}<dt>確かめる</dt><dd>${[pubLinks(f), link(f.sj, 'サ高住の登録情報（国土交通省）'), link(f.hp, '施設のサイト')].filter(Boolean).join('<br>') || '－'}</dd>
-  <dt>データ</dt><dd>5条件のうち ${o.sure} つは公表データで確かめられた点です</dd></dl>${notes}${rvAsk ? rv : ''}</details>${rvAsk ? '' : rv}</article>`;
+  <dt>データ</dt><dd>5条件のうち ${o.sure} つは公表データで確かめられた点です</dd></dl>${notes}${rvAsk ? rv : ''}${reportAsk(f)}</details>${rvAsk ? '' : rv}</article>`;
 }
 // 県ごとの断り書き（例：住宅型有料老人ホームが公表システムに載っていない県）。prefs.json の note から
 const noteHtml = n => esc(n.text) + ((n.links || []).length ? '参考：' + n.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('、') : '');
