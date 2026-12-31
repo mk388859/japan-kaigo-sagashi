@@ -6,6 +6,8 @@
 <meta name="description" content="全国の介護施設・高齢者向け住宅59,054件から、地域・費用・介護度・医療・介護の質の5つで、入れる施設を点数順に並べます。">
 <title>介護施設さがし（全国）</title>
 <link rel="canonical" href="https://mk388859.github.io/japan-kaigo-sagashi/">
+<link rel="alternate" hreflang="ja" href="https://mk388859.github.io/japan-kaigo-sagashi/">
+<link rel="alternate" hreflang="en" href="https://mk388859.github.io/japan-kaigo-sagashi/?lang=en">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="介護施設さがし">
 <meta property="og:locale" content="ja_JP">
@@ -34,6 +36,12 @@ a{color:var(--mag)}
 h1{font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:-.01em;margin:0}
 .top p{margin:0;color:var(--mute);font-size:14px}
 .toplink{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;border:1px solid var(--brown);border-radius:999px;padding:6px 14px;min-height:36px;text-decoration:none;color:var(--brown);background:var(--panel)}
+/* EN_V1 日本語と英語の切り替え（中身は en.js。Katan のサイトと同じ見た目） */
+.top .lang{order:3;display:flex;align-items:center;align-self:center;font-size:14px;line-height:1.4;white-space:nowrap;color:var(--ink)}
+.lang a,.lang span{padding:8px 0;color:var(--ink)}.lang [aria-current]{font-weight:700}
+.lang>*+*{position:relative;margin-left:10px;padding-left:10px!important}
+.lang>*+*::before{content:"";position:absolute;left:0;top:50%;height:1em;margin-top:-.5em;border-left:1px solid var(--mute)}
+.top .hero,.top .first{order:4}
 .toplink:hover{background:color-mix(in srgb,var(--brown) 12%,var(--panel))}
 .toplink i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--brown);color:#fff;font:700 12px/1 sans-serif}
 @media(max-width:600px){.toplink{order:-1;margin-left:auto;padding:4px 12px;font-size:13px}}
@@ -407,6 +415,7 @@ details.more{padding:10px 0 0}
 <header class="top">
   <h1 id="siteTitle">介護施設さがし</h1>
   <span class="badge" id="dataUpd" title="施設の情報を国の公表システムから取り直した月です。施設ごとの情報の時点は、各施設の欄に出ます"><span id="dataYM">2026年12月 </span>データ更新</span>
+  <p class="lang" id="langSw" role="group" aria-label="言葉の切り替え"></p>
   <a class="toplink" href="#chui" id="chuiLink" aria-haspopup="dialog"><i aria-hidden="true">!</i>ご注意・データについて</a>
   <div class="hero"><div class="hl">
   <p class="lead1"><b id="covered">全国の47都道府県の59,054件から、</b>条件に合って<b>入れる施設だけ</b>を、点数の高い順に並べます。</p>
@@ -618,6 +627,7 @@ details.more{padding:10px 0 0}
 
 <link rel="stylesheet" href="leaflet.css">
 <script src="leaflet.js"></script>
+<script src="en.js"></script>
 <script src="engine.js"></script>
 <script>
 {
